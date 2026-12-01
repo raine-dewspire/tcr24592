@@ -1288,13 +1288,20 @@
     }
 
     function getProductDefaultConfig(productName) {
-      const saved = productDefaults[productName] || {};
+      const hasSavedObj = Object.prototype.hasOwnProperty.call(productDefaults, productName) && productDefaults[productName] !== null;
+      const saved = hasSavedObj ? productDefaults[productName] : {};
       const hasQty = saved.defaultQty !== undefined && saved.defaultQty !== null && saved.defaultQty !== '';
-      const hasPersons = saved.defaultPersons !== undefined && saved.defaultPersons !== null && saved.defaultPersons !== '';
       const hasNote = typeof saved.defaultNote === 'string' && saved.defaultNote.trim().length > 0;
 
       const defaultQty = hasQty ? Math.max(1, Number(saved.defaultQty) || 1) : 1;
-      const defaultPersons = hasPersons ? Math.max(0, Number(saved.defaultPersons) || 0) : inferLegacyDefaultPersons(productName);
+      let defaultPersons;
+      if (hasSavedObj && Object.prototype.hasOwnProperty.call(saved, 'defaultPersons')) {
+        defaultPersons = (saved.defaultPersons !== '' && saved.defaultPersons !== null && saved.defaultPersons !== undefined)
+          ? Math.max(0, Number(saved.defaultPersons) || 0)
+          : '';
+      } else {
+        defaultPersons = inferLegacyDefaultPersons(productName);
+      }
       const defaultNote = hasNote ? saved.defaultNote : getDefaultDepositNote(productName, defaultQty);
 
       return { defaultQty, defaultPersons, defaultNote };
@@ -1364,7 +1371,7 @@
           </div>
           <div class="sm:col-span-2">
             <label class="block text-[10px] font-bold uppercase text-stone-400">Personen</label>
-            <input type="number" min="0" placeholder="-" value="${item.persons}" oninput="updateDraftItem(${idx}, 'persons', this.value ? Number(this.value) : '')" class="w-full rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs font-bold bg-white" />
+            <input type="number" min="0" placeholder="-" value="${item.persons !== undefined && item.persons !== null ? item.persons : ''}" oninput="updateDraftItem(${idx}, 'persons', this.value.trim() !== '' ? Math.max(0, Number(this.value) || 0) : '')" class="w-full rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs font-bold bg-white" />
           </div>
           <div class="sm:col-span-2">
             <label class="block text-[10px] font-bold uppercase text-stone-400">Opmerking</label>
@@ -2342,7 +2349,8 @@
       const noteEl = document.getElementById('new-product-default-note');
 
       const defaultQty = qtyEl ? Math.max(1, Number(qtyEl.value) || 1) : 1;
-      const defaultPersons = personsEl && personsEl.value !== '' ? Math.max(0, Number(personsEl.value) || 0) : '';
+      const rawPersons = personsEl ? personsEl.value.trim() : '';
+      const defaultPersons = rawPersons !== '' ? Math.max(0, Number(rawPersons) || 0) : '';
       const defaultNote = noteEl ? noteEl.value.trim() : '';
 
       products.unshift(val);
@@ -2375,11 +2383,21 @@
       if (!newName) return;
 
       const defaultQty = qtyEl ? Math.max(1, Number(qtyEl.value) || 1) : 1;
-      const defaultPersons = personsEl && personsEl.value !== '' ? Math.max(0, Number(personsEl.value) || 0) : '';
+      const rawPersons = personsEl ? personsEl.value.trim() : '';
+      const defaultPersons = rawPersons !== '' ? Math.max(0, Number(rawPersons) || 0) : '';
       const defaultNote = noteEl ? noteEl.value.trim() : '';
 
-      if (oldName !== newName && productDefaults[oldName]) {
-        delete productDefaults[oldName];
+      if (oldName !== newName) {
+        if (Object.prototype.hasOwnProperty.call(productDefaults, oldName)) {
+          delete productDefaults[oldName];
+        }
+        orders.forEach(ord => {
+          if (Array.isArray(ord.items)) {
+            ord.items.forEach(it => {
+              if (it.product === oldName) it.product = newName;
+            });
+          }
+        });
       }
 
       products[idx] = newName;
@@ -2388,6 +2406,7 @@
       persistLocal();
       renderCatalogList();
       renderProductButtons();
+      renderDraftItems();
       showToast(`"${newName}" bijgewerkt.`);
       if (cloudConfig.urlOrClientId && cloudConfig.mode === 'google_drive') {
         await pushAllToCloud(false);
