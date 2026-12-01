@@ -296,7 +296,7 @@
             <input type="text" id="cloud-url-input" placeholder="Bijv. 1234567890-abc.apps.googleusercontent.com" class="w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm font-mono" />
           </div>
 
-          <div id="drive-extra-fields" class="md:col-span-12 grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div id="drive-extra-fields" class="md:col-span-12 grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label class="block text-xs font-semibold text-stone-600 mb-1">Bestandsnaam in Google Drive</label>
               <input type="text" id="drive-filename-input" value="cheese_rebel_orders_2026.json" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm font-mono" />
@@ -304,6 +304,10 @@
             <div>
               <label class="block text-xs font-semibold text-stone-600 mb-1">Google Drive File ID (optioneel, automatisch bij aanmaken)</label>
               <input type="text" id="drive-fileid-input" placeholder="Wordt automatisch ingevuld of gevonden op naam" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm font-mono" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-stone-600 mb-1">Sessie bewaren (minuten, max ~60)</label>
+              <input type="number" id="drive-session-minutes-input" min="1" max="120" value="60" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm font-mono" />
             </div>
           </div>
 
@@ -523,7 +527,8 @@
       urlOrClientId: "",    // Bij google_drive: je Google OAuth Client ID; bij apps_script / custom_rest: je endpoint URL
       token: "",            // Optioneel token / PIN (voor apps_script of custom_rest)
       driveFileName: "cheese_rebel_orders_2026.json",
-      driveFileId: ""
+      driveFileId: "",
+      sessionMinutes: 60  // Sessieduur in minuten (begrensd door Google's access token vervaltijd, max ~60 min)
     };
 
     const DEFAULT_PRODUCTS = [
@@ -669,6 +674,8 @@
       }).join('');
     }
     const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
+    const STORAGE_DRIVE_SESSION_KEY = 'cheese_rebel_drive_session_v1';
+    const DEFAULT_DRIVE_SESSION_MINUTES = 60;
 
     let orders = [];
     let products = [];
@@ -710,6 +717,8 @@
       document.getElementById('cloud-token-input').value = cloudConfig.token || '';
       document.getElementById('drive-filename-input').value = cloudConfig.driveFileName || 'cheese_rebel_orders_2026.json';
       document.getElementById('drive-fileid-input').value = cloudConfig.driveFileId || '';
+      const sessMins = Number(cloudConfig.sessionMinutes);
+      document.getElementById('drive-session-minutes-input').value = (Number.isFinite(sessMins) && sessMins > 0) ? sessMins : DEFAULT_DRIVE_SESSION_MINUTES;
       toggleCloudModeFields();
 
       setPaidStatus(true);
@@ -723,7 +732,12 @@
 
       if (cloudConfig.urlOrClientId) {
         if (cloudConfig.mode === 'google_drive') {
-          setSyncVisual('offline', 'Google Drive klaar (klik om in te loggen)');
+          if (restoreDriveSession()) {
+            setSyncVisual('ok', 'Google Drive sessie hersteld');
+            syncFromCloud(false);
+          } else {
+            setSyncVisual('offline', 'Google Drive klaar (klik om in te loggen)');
+          }
         } else {
           syncFromCloud(false);
           setInterval(() => {
@@ -786,23 +800,89 @@
       syncFromCloud(true);
     }
 
+    function getConfiguredSessionMinutes() {
+      const parsed = Number(cloudConfig.sessionMinutes);
+      if (!Number.isFinite(parsed) || parsed <= 0) return DEFAULT_DRIVE_SESSION_MINUTES;
+      return Math.min(Math.max(parsed, 1), 120);
+    }
+
+    function saveDriveSession(accessToken, expiresInSec) {
+      const now = Date.now();
+      const configuredMs = getConfiguredSessionMinutes() * 60 * 1000;
+      const googleExpiryMs = now + ((Number(expiresInSec) || 3500) - 60) * 1000;
+      const effectiveExpiry = Math.min(googleExpiryMs, now + configuredMs);
+
+      driveAccessToken = accessToken;
+      driveTokenExpiry = effectiveExpiry;
+
+      try {
+        localStorage.setItem(STORAGE_DRIVE_SESSION_KEY, JSON.stringify({
+          accessToken,
+          expiry: effectiveExpiry,
+          clientId: cloudConfig.urlOrClientId || ''
+        }));
+      } catch (e) {}
+    }
+
+    function restoreDriveSession() {
+      try {
+        const raw = localStorage.getItem(STORAGE_DRIVE_SESSION_KEY);
+        if (!raw) return false;
+        const session = JSON.parse(raw);
+        if (!session || !session.accessToken || !session.expiry) return false;
+        if (session.clientId && cloudConfig.urlOrClientId && session.clientId !== cloudConfig.urlOrClientId) {
+          clearDriveSession();
+          return false;
+        }
+        if (Date.now() < Number(session.expiry)) {
+          driveAccessToken = session.accessToken;
+          driveTokenExpiry = Number(session.expiry);
+          return true;
+        }
+        clearDriveSession();
+      } catch (e) {}
+      return false;
+    }
+
+    function clearDriveSession() {
+      driveAccessToken = null;
+      driveTokenExpiry = 0;
+      try {
+        localStorage.removeItem(STORAGE_DRIVE_SESSION_KEY);
+      } catch (e) {}
+    }
+
     function saveAndConnectCloud() {
+      const rawMins = Number(document.getElementById('drive-session-minutes-input').value);
+      const sessionMinutes = (Number.isFinite(rawMins) && rawMins > 0) ? Math.min(Math.max(rawMins, 1), 120) : DEFAULT_DRIVE_SESSION_MINUTES;
+      const newClientId = document.getElementById('cloud-url-input').value.trim().replace(/\/+$/, '');
+
+      if (cloudConfig.urlOrClientId && newClientId !== cloudConfig.urlOrClientId) {
+        clearDriveSession();
+      }
+
       cloudConfig = {
         mode: document.getElementById('cloud-mode-input').value,
-        urlOrClientId: document.getElementById('cloud-url-input').value.trim().replace(/\/+$/, ''),
+        urlOrClientId: newClientId,
         token: document.getElementById('cloud-token-input').value.trim(),
         driveFileName: document.getElementById('drive-filename-input').value.trim() || 'cheese_rebel_orders_2026.json',
-        driveFileId: document.getElementById('drive-fileid-input').value.trim()
+        driveFileId: document.getElementById('drive-fileid-input').value.trim(),
+        sessionMinutes
       };
       localStorage.setItem(STORAGE_CLOUD_CFG_KEY, JSON.stringify(cloudConfig));
 
       if (!cloudConfig.urlOrClientId) {
+        clearDriveSession();
         setSyncVisual('offline', 'Cloud losgekoppeld (enkel lokaal)');
         return;
       }
 
       if (cloudConfig.mode === 'google_drive') {
-        requestGoogleDriveTokenAndSync(true);
+        if (restoreDriveSession()) {
+          syncFromCloud(true);
+        } else {
+          requestGoogleDriveTokenAndSync(true);
+        }
       } else {
         syncFromCloud(true);
       }
@@ -819,10 +899,10 @@
         scope: DRIVE_SCOPE,
         callback: async (resp) => {
           if (resp && resp.access_token) {
-            driveAccessToken = resp.access_token;
-            driveTokenExpiry = Date.now() + ((resp.expires_in || 3500) - 60) * 1000;
+            saveDriveSession(resp.access_token, resp.expires_in);
             await syncFromCloud(showFeedback);
           } else {
+            clearDriveSession();
             setSyncVisual('error', 'Google aanmelding mislukt');
             if (showFeedback) showToast('Geen toegangstoken ontvangen van Google.');
           }
@@ -833,6 +913,7 @@
 
     async function ensureDriveToken() {
       if (driveAccessToken && Date.now() < driveTokenExpiry) return driveAccessToken;
+      if (restoreDriveSession()) return driveAccessToken;
       return new Promise((resolve, reject) => {
         if (!window.google || !window.google.accounts || !window.google.accounts.oauth2) {
           reject(new Error('Google Identity Services niet beschikbaar'));
@@ -843,10 +924,10 @@
           scope: DRIVE_SCOPE,
           callback: (resp) => {
             if (resp && resp.access_token) {
-              driveAccessToken = resp.access_token;
-              driveTokenExpiry = Date.now() + ((resp.expires_in || 3500) - 60) * 1000;
+              saveDriveSession(resp.access_token, resp.expires_in);
               resolve(driveAccessToken);
             } else {
+              clearDriveSession();
               reject(new Error('Google login geannuleerd of geweigerd'));
             }
           }
