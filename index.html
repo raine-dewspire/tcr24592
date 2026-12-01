@@ -353,11 +353,27 @@
         <!-- Product Management -->
         <div class="bg-white rounded-2xl shadow-sm border border-stone-200 p-5 space-y-4">
           <h3 class="text-base font-bold text-stone-900">Productassortiment beheren</h3>
-          <div class="flex gap-2">
-            <input type="text" id="new-product-name" placeholder="Nieuw product toevoegen..." class="flex-1 rounded-xl border border-stone-300 px-3.5 py-2 text-sm" />
-            <button type="button" onclick="addProductToCatalog()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-stone-950 font-bold text-sm">
-              + Toevoegen
-            </button>
+          <div class="space-y-2 bg-stone-50 p-3 rounded-xl border border-stone-200">
+            <div class="flex gap-2">
+              <input type="text" id="new-product-name" placeholder="Nieuw product toevoegen..." class="flex-1 rounded-xl border border-stone-300 px-3.5 py-2 text-sm bg-white" />
+              <button type="button" onclick="addProductToCatalog()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-stone-950 font-bold text-sm shrink-0">
+                + Toevoegen
+              </button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+              <div class="sm:col-span-3">
+                <label class="block text-[10px] font-bold uppercase text-stone-500 mb-0.5">Std. Aantal</label>
+                <input type="number" min="1" id="new-product-default-qty" value="1" class="w-full rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs font-bold bg-white" />
+              </div>
+              <div class="sm:col-span-3">
+                <label class="block text-[10px] font-bold uppercase text-stone-500 mb-0.5">Std. Personen</label>
+                <input type="number" min="0" id="new-product-default-persons" placeholder="Geen (leeg)" class="w-full rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs font-bold bg-white" />
+              </div>
+              <div class="sm:col-span-6">
+                <label class="block text-[10px] font-bold uppercase text-stone-500 mb-0.5">Std. Opmerking / Placeholder</label>
+                <input type="text" id="new-product-default-note" placeholder="Bijv. waarborg of standaardopmerking" class="w-full rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs bg-white" />
+              </div>
+            </div>
           </div>
           <div id="catalog-list" class="max-h-80 overflow-y-auto divide-y divide-stone-100 border border-stone-200 rounded-xl p-2"></div>
         </div>
@@ -544,6 +560,8 @@
     const STORAGE_PRODUCTS_KEY = 'cheese_rebel_products_2026_cloud_v1';
     const STORAGE_CLOUD_CFG_KEY = 'cheese_rebel_cloud_cfg_v2';
     const STORAGE_DAY_COLORS_KEY = 'cheese_rebel_day_marker_colors_v1';
+    const STORAGE_PRODUCT_DEFAULTS_KEY = 'cheese_rebel_product_defaults_2026_cloud_v1';
+    let productDefaults = {};
 
     const FLUO_PALETTE = [
       { id: 'fluo_yellow', label: 'Fluo Geel',   hex: '#fef08a', border: '#eab308', text: '#1c1917', rgb: [254, 240, 138] },
@@ -672,6 +690,11 @@
       try {
         const savedProducts = localStorage.getItem(STORAGE_PRODUCTS_KEY);
         products = savedProducts ? JSON.parse(savedProducts) : [...DEFAULT_PRODUCTS];
+        try {
+          const savedDefaults = localStorage.getItem(STORAGE_PRODUCT_DEFAULTS_KEY);
+          const parsedDefaults = savedDefaults ? JSON.parse(savedDefaults) : {};
+          productDefaults = (parsedDefaults && typeof parsedDefaults === 'object') ? parsedDefaults : {};
+        } catch (e) { productDefaults = {}; }
       } catch (e) { products = [...DEFAULT_PRODUCTS]; }
 
       try {
@@ -867,7 +890,7 @@
       document.getElementById('drive-fileid-input').value = metaData.id;
       localStorage.setItem(STORAGE_CLOUD_CFG_KEY, JSON.stringify(cloudConfig));
 
-      await writeDriveFileContent(token, metaData.id, { orders, products, updatedAt: new Date().toISOString() });
+      await writeDriveFileContent(token, metaData.id, { orders, products, productDefaults, dayMarkerColors, updatedAt: new Date().toISOString() });
       return metaData.id;
     }
 
@@ -909,6 +932,7 @@
           const payload = await readDriveFileContent(token, fileId);
           if (Array.isArray(payload.orders)) orders = payload.orders;
           if (Array.isArray(payload.products) && payload.products.length > 0) products = payload.products;
+          if (payload.productDefaults && typeof payload.productDefaults === 'object') { productDefaults = payload.productDefaults; }
           if (payload.dayMarkerColors && typeof payload.dayMarkerColors === 'object') { dayMarkerColors = payload.dayMarkerColors; saveDayMarkerColorsLocal(); }
           persistLocal();
           renderProductButtons();
@@ -962,6 +986,7 @@
           await writeDriveFileContent(token, fileId, {
             orders,
             products,
+            productDefaults,
             dayMarkerColors,
             updatedAt: new Date().toISOString()
           });
@@ -1043,6 +1068,7 @@
     function persistLocal() {
       localStorage.setItem(STORAGE_ORDERS_KEY, JSON.stringify(orders));
       localStorage.setItem(STORAGE_PRODUCTS_KEY, JSON.stringify(products));
+      localStorage.setItem(STORAGE_PRODUCT_DEFAULTS_KEY, JSON.stringify(productDefaults));
       updateBadges();
     }
 
@@ -1247,12 +1273,40 @@
       return '';
     }
 
+    function inferLegacyDefaultPersons(productName) {
+      const lower = String(productName || '').toLowerCase();
+      if (lower.includes('fonduestel')) return '';
+      const matchesLegacy =
+        lower.includes('plank') ||
+        lower.includes('schotel') ||
+        lower.includes('kaasmeester') ||
+        lower.includes('no trouble') ||
+        lower.includes('lactosevrij') ||
+        lower.includes('fondue') ||
+        lower.includes('p.p.');
+      return matchesLegacy ? 2 : '';
+    }
+
+    function getProductDefaultConfig(productName) {
+      const saved = productDefaults[productName] || {};
+      const hasQty = saved.defaultQty !== undefined && saved.defaultQty !== null && saved.defaultQty !== '';
+      const hasPersons = saved.defaultPersons !== undefined && saved.defaultPersons !== null && saved.defaultPersons !== '';
+      const hasNote = typeof saved.defaultNote === 'string' && saved.defaultNote.trim().length > 0;
+
+      const defaultQty = hasQty ? Math.max(1, Number(saved.defaultQty) || 1) : 1;
+      const defaultPersons = hasPersons ? Math.max(0, Number(saved.defaultPersons) || 0) : inferLegacyDefaultPersons(productName);
+      const defaultNote = hasNote ? saved.defaultNote : getDefaultDepositNote(productName, defaultQty);
+
+      return { defaultQty, defaultPersons, defaultNote };
+    }
+
     function addProductToDraft(productName) {
+      const cfg = getProductDefaultConfig(productName);
       draftItems.push({
         product: productName,
-        qty: 1,
-        persons: needsPersonsDefault(productName) ? 2 : '',
-        note: getDefaultDepositNote(productName, 1)
+        qty: cfg.defaultQty,
+        persons: cfg.defaultPersons,
+        note: cfg.defaultNote
       });
       renderDraftItems();
     }
@@ -2211,11 +2265,68 @@
       const container = document.getElementById('catalog-list');
       container.innerHTML = '';
       products.forEach((prod, idx) => {
+        const cfg = getProductDefaultConfig(prod);
         const div = document.createElement('div');
-        div.className = 'py-1.5 px-2 flex items-center justify-between text-xs';
+        div.className = 'py-2.5 px-2.5 flex flex-col gap-2 text-xs bg-white';
         div.innerHTML = `
-          <span class="font-medium text-stone-800">${escapeHtml(prod)}</span>
-          <button type="button" onclick="removeProductFromCatalog(${idx})" class="text-rose-600 hover:underline font-semibold">Verwijder</button>
+          <div class="flex items-center justify-between gap-2">
+            <input
+              type="text"
+              id="edit-prod-name-${idx}"
+              value="${escapeHtml(prod)}"
+              class="flex-1 rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs font-semibold text-stone-800"
+              placeholder="Productnaam"
+            />
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onclick="updateCatalogProduct(${idx})"
+                class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold"
+              >
+                Opslaan
+              </button>
+              <button
+                type="button"
+                onclick="removeProductFromCatalog(${idx})"
+                class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 font-semibold"
+              >
+                Verwijder
+              </button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-stone-50 p-2 rounded-lg border border-stone-200">
+            <div class="sm:col-span-3">
+              <label class="block text-[10px] font-bold uppercase text-stone-500">Std. Aantal</label>
+              <input
+                type="number"
+                min="1"
+                id="edit-prod-qty-${idx}"
+                value="${cfg.defaultQty}"
+                class="w-full rounded-md border border-stone-300 px-2 py-1 text-xs font-bold bg-white"
+              />
+            </div>
+            <div class="sm:col-span-3">
+              <label class="block text-[10px] font-bold uppercase text-stone-500">Std. Personen</label>
+              <input
+                type="number"
+                min="0"
+                placeholder="Geen"
+                id="edit-prod-persons-${idx}"
+                value="${cfg.defaultPersons}"
+                class="w-full rounded-md border border-stone-300 px-2 py-1 text-xs font-bold bg-white"
+              />
+            </div>
+            <div class="sm:col-span-6">
+              <label class="block text-[10px] font-bold uppercase text-stone-500">Std. Opmerking / Placeholder</label>
+              <input
+                type="text"
+                id="edit-prod-note-${idx}"
+                value="${escapeHtml(cfg.defaultNote)}"
+                placeholder="Optionele standaardtekst"
+                class="w-full rounded-md border border-stone-300 px-2 py-1 text-xs bg-white"
+              />
+            </div>
+          </div>
         `;
         container.appendChild(div);
       });
@@ -2225,19 +2336,70 @@
       const input = document.getElementById('new-product-name');
       const val = input.value.trim();
       if (!val) return;
+
+      const qtyEl = document.getElementById('new-product-default-qty');
+      const personsEl = document.getElementById('new-product-default-persons');
+      const noteEl = document.getElementById('new-product-default-note');
+
+      const defaultQty = qtyEl ? Math.max(1, Number(qtyEl.value) || 1) : 1;
+      const defaultPersons = personsEl && personsEl.value !== '' ? Math.max(0, Number(personsEl.value) || 0) : '';
+      const defaultNote = noteEl ? noteEl.value.trim() : '';
+
       products.unshift(val);
+      productDefaults[val] = { defaultQty, defaultPersons, defaultNote };
+
       input.value = '';
+      if (qtyEl) qtyEl.value = '1';
+      if (personsEl) personsEl.value = '';
+      if (noteEl) noteEl.value = '';
+
       persistLocal();
       renderCatalogList();
       renderProductButtons();
-      showToast(`"${val}" toegevoegd.`);
+      showToast(`"${val}" toegevoegd met standaardwaarden.`);
+      if (cloudConfig.urlOrClientId && cloudConfig.mode === 'google_drive') {
+        await pushAllToCloud(false);
+      }
+    }
+
+    async function updateCatalogProduct(idx) {
+      const oldName = products[idx];
+      if (!oldName) return;
+
+      const nameEl = document.getElementById(`edit-prod-name-${idx}`);
+      const qtyEl = document.getElementById(`edit-prod-qty-${idx}`);
+      const personsEl = document.getElementById(`edit-prod-persons-${idx}`);
+      const noteEl = document.getElementById(`edit-prod-note-${idx}`);
+
+      const newName = nameEl ? nameEl.value.trim() : oldName;
+      if (!newName) return;
+
+      const defaultQty = qtyEl ? Math.max(1, Number(qtyEl.value) || 1) : 1;
+      const defaultPersons = personsEl && personsEl.value !== '' ? Math.max(0, Number(personsEl.value) || 0) : '';
+      const defaultNote = noteEl ? noteEl.value.trim() : '';
+
+      if (oldName !== newName && productDefaults[oldName]) {
+        delete productDefaults[oldName];
+      }
+
+      products[idx] = newName;
+      productDefaults[newName] = { defaultQty, defaultPersons, defaultNote };
+
+      persistLocal();
+      renderCatalogList();
+      renderProductButtons();
+      showToast(`"${newName}" bijgewerkt.`);
       if (cloudConfig.urlOrClientId && cloudConfig.mode === 'google_drive') {
         await pushAllToCloud(false);
       }
     }
 
     async function removeProductFromCatalog(idx) {
+      const removed = products[idx];
       products.splice(idx, 1);
+      if (removed && productDefaults[removed]) {
+        delete productDefaults[removed];
+      }
       persistLocal();
       renderCatalogList();
       renderProductButtons();
@@ -2247,7 +2409,7 @@
     }
 
     function exportBackupJSON() {
-      const payload = { exportedAt: new Date().toISOString(), orders, products, dayMarkerColors };
+      const payload = { exportedAt: new Date().toISOString(), orders, products, productDefaults, dayMarkerColors };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -2266,6 +2428,7 @@
           const data = JSON.parse(e.target.result);
           if (Array.isArray(data.orders)) orders = data.orders;
           if (Array.isArray(data.products)) products = data.products;
+          if (data.productDefaults && typeof data.productDefaults === 'object') { productDefaults = data.productDefaults; }
           if (data.dayMarkerColors && typeof data.dayMarkerColors === 'object') { dayMarkerColors = data.dayMarkerColors; saveDayMarkerColorsLocal(); renderDayMarkerColorsUI(); }
           persistLocal();
           onBookContextChange();
