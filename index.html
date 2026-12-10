@@ -24,6 +24,11 @@
 			.rebel-dark {
 				background-color: #1c1917;
 			}
+			/* Extracted from repeated Tailwind class strings (same values). */
+			.lbl { display: block; font-size: .75rem; line-height: 1rem; font-weight: 600; color: #57534e; margin-bottom: .25rem; }
+			.sec-title { font-size: 1rem; line-height: 1.5rem; font-weight: 700; color: #1c1917; }
+			.card { background: #fff; border-radius: 1rem; box-shadow: 0 1px 2px 0 rgb(0 0 0 / .05); border: 1px solid #e7e5e4; padding: 1.25rem; }
+			.card-spaced > *:not([hidden]) ~ *:not([hidden]) { margin-top: 1rem; }
 			.page-box {
 				transition: all 0.12s ease;
 			}
@@ -86,6 +91,7 @@
 					<button
 						type="button"
 						onclick="handleHeaderSyncClick()"
+						title="Cloud & Backup instellingen"
 						id="sync-badge"
 						class="text-xs px-3 py-1 rounded-full bg-amber-900/70 text-amber-200 border border-amber-700 font-semibold hover:bg-amber-800 transition"
 					>
@@ -119,460 +125,33 @@
 					2. Zoeken, Beheren &amp; PDF
 				</button>
 				<button
-					onclick="switchTab('productie')"
-					id="tab-btn-productie"
-					class="tab-btn px-4 py-2.5 text-sm font-semibold rounded-t-lg text-stone-300 hover:text-white hover:bg-stone-800"
-				>
-					3. Productie &amp; Atelier
-				</button>
-				<button
-					onclick="switchTab('beheer')"
-					id="tab-btn-beheer"
-					class="tab-btn px-4 py-2.5 text-sm font-semibold rounded-t-lg text-stone-300 hover:text-white hover:bg-stone-800"
-				>
-					4. Cloud / Drive Sync &amp; Backup
-				</button>
-				<button
 					onclick="switchTab('statistieken')"
 					id="tab-btn-statistieken"
 					class="tab-btn px-4 py-2.5 text-sm font-semibold rounded-t-lg text-stone-300 hover:text-white hover:bg-stone-800"
 				>
-					5. Statistieken
+					3. Statistieken
+				</button>
+				<button
+					onclick="switchTab('kaasplanken')"
+					id="tab-btn-kaasplanken"
+					class="tab-btn px-4 py-2.5 text-sm font-semibold rounded-t-lg text-stone-300 hover:text-white hover:bg-stone-800"
+				>
+					4. Kaasplanken
 				</button>
 			</nav>
 		</header>
 
-		<!-- Main Container -->
-		<main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 no-print">
-			<!-- TAB 1: INVOEREN -->
-			<section id="tab-invoeren" class="tab-section space-y-6">
-				<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-					<!-- Left: Boekje & Klant -->
-					<div class="lg:col-span-5 space-y-5">
-						<div
-							class="bg-white rounded-2xl shadow-sm border border-stone-200 p-5"
-						>
-							<div class="flex items-center justify-between mb-4">
-								<h2 class="text-base font-bold text-stone-900">
-									Boekje &amp; Pagina
-								</h2>
-								<span
-									id="live-order-id"
-									class="px-3 py-1 rounded-lg bg-amber-100 text-amber-900 font-mono font-bold text-sm border border-amber-300"
-								>
-									24122026-A1
-								</span>
-							</div>
-
-							<div
-								class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4"
-							>
-								<div>
-									<label
-										class="block text-xs font-semibold text-stone-600 mb-1"
-										>Afhaaldatum</label
-									>
-									<input
-										type="date"
-										id="order-date"
-										value="2026-12-24"
-										onchange="onBookContextChange()"
-										class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm font-medium focus:ring-2 focus:ring-amber-500 focus:outline-none"
-									/>
-								</div>
-								<div>
-									<label
-										class="block text-xs font-semibold text-stone-600 mb-1"
-										>Boekje (A–E)</label
-									>
-									<select
-										id="order-book"
-										onchange="onBookContextChange()"
-										class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm font-bold focus:ring-2 focus:ring-amber-500 focus:outline-none"
-									>
-										<option value="A">Boekje A</option>
-										<option value="B">Boekje B</option>
-										<option value="C">Boekje C</option>
-										<option value="D">Boekje D</option>
-										<option value="E">Boekje E</option>
-									</select>
-								</div>
-								<div>
-									<label
-										class="block text-xs font-semibold text-stone-600 mb-1"
-										>Pagina (1–50)</label
-									>
-									<input
-										type="number"
-										id="order-page"
-										min="1"
-										max="50"
-										value="1"
-										oninput="onPageNumberInput()"
-										class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm font-bold focus:ring-2 focus:ring-amber-500 focus:outline-none"
-									/>
-								</div>
-							</div>
-
-							<!-- Page Conflict Warning -->
-							<div
-								id="page-warning"
-								class="hidden mb-4 p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs flex items-center justify-between gap-2"
-							>
-								<span id="page-warning-text"
-									>Let op: deze pagina is al bezet.</span
-								>
-								<button
-									type="button"
-									onclick="loadExistingIntoForm()"
-									class="px-2.5 py-1 rounded-lg bg-amber-600 text-white font-semibold hover:bg-amber-700 shrink-0"
-								>
-									Bewerken
-								</button>
-							</div>
-
-							<!-- Visual Grid 1-50 -->
-							<div>
-								<div
-									class="flex items-center justify-between text-xs text-stone-500 mb-2"
-								>
-									<span
-										>Overzicht pagina's (klik om te
-										kiezen):</span
-									>
-									<span
-										><span
-											class="inline-block w-2.5 h-2.5 rounded-sm bg-emerald-100 border border-emerald-400 mr-1"
-										></span
-										>Vrij
-										<span
-											class="inline-block w-2.5 h-2.5 rounded-sm bg-rose-500 ml-2 mr-1"
-										></span
-										>Bezet</span
-									>
-								</div>
-								<div
-									id="page-grid"
-									class="grid grid-cols-10 gap-1"
-								></div>
-							</div>
-						</div>
-
-						<!-- Customer Info -->
-						<div
-							class="bg-white rounded-2xl shadow-sm border border-stone-200 p-5 space-y-4"
-						>
-							<h2 class="text-base font-bold text-stone-900">
-								Klantgegevens &amp; Betaling
-							</h2>
-							<div>
-								<label
-									class="block text-xs font-semibold text-stone-600 mb-1"
-									>Naam klant *</label
-								>
-								<input
-									type="text"
-									id="customer-name"
-									placeholder="Bijv. Janssens Sofie"
-									class="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none"
-								/>
-							</div>
-							<div>
-								<label
-									class="block text-xs font-semibold text-stone-600 mb-1"
-									>Telefoonnummer</label
-								>
-								<input
-									type="tel"
-									id="customer-phone"
-									placeholder="Bijv. 0470 12 34 56"
-									class="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none"
-								/>
-							</div>
-							<div>
-								<label
-									class="block text-xs font-semibold text-stone-600 mb-1"
-									>Betaalstatus (standaard: Reeds
-									Betaald)</label
-								>
-								<div class="grid grid-cols-2 gap-2">
-									<button
-										type="button"
-										id="btn-paid-true"
-										onclick="setPaidStatus(true)"
-										class="py-2.5 px-3 rounded-xl font-bold text-sm border-2 border-emerald-600 bg-emerald-600 text-white shadow-sm"
-									>
-										✓ Reeds Betaald
-									</button>
-									<button
-										type="button"
-										id="btn-paid-false"
-										onclick="setPaidStatus(false)"
-										class="py-2.5 px-3 rounded-xl font-bold text-sm border-2 border-stone-200 bg-stone-50 text-stone-600 hover:border-rose-400"
-									>
-										Bij afhaling
-									</button>
-								</div>
-							</div>
-						</div>
-					</div>
-
-					<!-- Right: Product Selector & Order Lines -->
-					<div class="lg:col-span-7 space-y-5">
-						<div
-							class="bg-white rounded-2xl shadow-sm border border-stone-200 p-5"
-						>
-							<div
-								class="flex flex-wrap items-center justify-between gap-2 mb-3"
-							>
-								<h2 class="text-base font-bold text-stone-900">
-									Producten toevoegen aan bestelling
-								</h2>
-								<span class="text-xs text-stone-500"
-									>Klik op een product om toe te voegen</span
-								>
-							</div>
-
-							<div class="relative mb-3">
-								<input
-									type="text"
-									id="product-search"
-									oninput="renderProductButtons()"
-									placeholder="Zoek product (bijv. fondue, raclette, kaaskroket, truffel...)"
-									class="w-full rounded-xl border border-stone-300 pl-3.5 pr-9 py-2.5 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none"
-								/>
-								<button
-									type="button"
-									onclick="
-										document.getElementById(
-											'product-search',
-										).value = '';
-										renderProductButtons();
-									"
-									class="absolute right-3 top-2.5 text-stone-400 hover:text-stone-700 text-sm font-bold"
-								>
-									✕
-								</button>
-							</div>
-
-							<div
-								id="product-chips"
-								class="max-h-56 overflow-y-auto flex flex-wrap gap-1.5 p-2 bg-stone-50 rounded-xl border border-stone-200"
-							></div>
-						</div>
-
-						<div
-							class="bg-white rounded-2xl shadow-sm border border-stone-200 p-5"
-						>
-							<div class="flex items-center justify-between mb-3">
-								<h2 class="text-base font-bold text-stone-900">
-									Bestelde regels (<span id="draft-count"
-										>0</span
-									>)
-								</h2>
-								<button
-									type="button"
-									onclick="addCustomLine()"
-									class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700"
-								>
-									+ Vrije regel toevoegen
-								</button>
-							</div>
-
-							<div
-								id="draft-items-container"
-								class="space-y-2.5 min-h-[120px]"
-							>
-								<p
-									class="text-sm text-stone-400 italic py-6 text-center"
-								>
-									Nog geen producten geselecteerd. Klik
-									hierboven op een product.
-								</p>
-							</div>
-
-							<div
-								class="mt-6 pt-4 border-t border-stone-200 flex flex-wrap items-center justify-between gap-3"
-							>
-								<button
-									type="button"
-									onclick="resetFormKeepBook()"
-									class="px-4 py-2.5 rounded-xl border border-stone-300 text-stone-700 text-sm font-semibold hover:bg-stone-100"
-								>
-									Formulier leegmaken
-								</button>
-								<button
-									type="button"
-									onclick="saveCurrentOrder()"
-									class="px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-stone-950 font-extrabold text-sm shadow-md"
-								>
-									💾 Bestelling Opslaan &amp; Volgende Pagina
-								</button>
-							</div>
-						</div>
+		<!-- CLOUD & BACKUP MODAL (opened from header sync button) -->
+		<div id="cloud-modal" class="hidden fixed inset-0 z-50 flex items-start justify-center p-4 bg-stone-900/60 no-print" onclick="if (event.target === this) closeCloudModal()">
+			<div class="bg-stone-50 rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-5 space-y-6" role="dialog" aria-modal="true">
+				<div class="flex items-center justify-between gap-3">
+					<h2 class="sec-title">☁️ Cloud &amp; Backup</h2>
+					<div class="flex gap-2 shrink-0">
+						<button type="button" onclick="syncFromCloud(true)" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-stone-950 font-bold text-sm" title="Haal de nieuwste gegevens op uit de cloud">🔄 Nu synchroniseren</button>
+						<button type="button" onclick="closeCloudModal()" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold text-sm" aria-label="Sluiten">✕ Sluiten</button>
 					</div>
 				</div>
-			</section>
-
-			<!-- TAB 2: ZOEKEN, BEHEREN & PDF -->
-			<section id="tab-zoeken" class="tab-section hidden space-y-5">
-				<div
-					class="bg-white rounded-2xl shadow-sm border border-stone-200 p-5"
-				>
-					<div
-						class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end"
-					>
-						<div class="md:col-span-4">
-							<label
-								class="block text-xs font-semibold text-stone-600 mb-1"
-								>Filter op afhaaldatum</label
-							>
-							<div class="flex gap-2">
-								<input
-									type="date"
-									id="search-date"
-									onchange="renderOrdersList()"
-									class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm font-medium"
-								/>
-								<button
-									type="button"
-									onclick="
-										document.getElementById(
-											'search-date',
-										).value = '';
-										renderOrdersList();
-									"
-									class="px-3 py-2 rounded-xl bg-stone-100 text-xs font-semibold text-stone-700 hover:bg-stone-200"
-								>
-									Alle
-								</button>
-							</div>
-						</div>
-
-						<div class="md:col-span-4">
-							<label
-								class="block text-xs font-semibold text-stone-600 mb-1"
-								>Zoek op klant, telefoon, ID (A5) of
-								product</label
-							>
-							<input
-								type="text"
-								id="search-query"
-								oninput="renderOrdersList()"
-								placeholder="Typ naam, telefoon, B12, fondue..."
-								class="w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm"
-							/>
-						</div>
-
-						<div
-							class="md:col-span-4 flex flex-wrap gap-2 justify-end"
-						>
-							<button
-								type="button"
-								onclick="downloadSortedPDF('search-date')"
-								class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm shadow-sm flex items-center gap-1.5"
-							>
-								📄 Download Pakbonnen PDF (A1 → E50)
-							</button>
-						</div>
-					</div>
-				</div>
-
-				<div
-					id="orders-list-container"
-					class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
-				></div>
-			</section>
-
-			<!-- TAB 3: PRODUCTIE & ATELIER -->
-			<section id="tab-productie" class="tab-section hidden space-y-5">
-				<div
-					class="bg-white rounded-2xl shadow-sm border border-stone-200 p-5 flex flex-wrap items-center justify-between gap-4"
-				>
-					<div class="flex flex-wrap items-center gap-3">
-						<div>
-							<label
-								class="block text-xs font-semibold text-stone-600 mb-1"
-								>Afhaaldatum voor atelier</label
-							>
-							<input
-								type="date"
-								id="prod-date"
-								value="2026-12-24"
-								onchange="renderProduction()"
-								class="rounded-xl border border-stone-300 px-3.5 py-2 text-sm font-bold"
-							/>
-						</div>
-						<div class="pt-4">
-							<span
-								id="prod-summary-badge"
-								class="px-3 py-1.5 rounded-xl bg-amber-100 text-amber-900 text-xs font-bold"
-							>
-								0 bestellingen op deze dag
-							</span>
-						</div>
-					</div>
-
-					<div class="flex flex-wrap gap-2">
-						<button
-							type="button"
-							onclick="downloadSortedPDF('prod-date')"
-							class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm shadow-sm"
-						>
-							📄 Download Pakbonnen PDF (A1 → E50)
-						</button>
-						<button
-							type="button"
-							onclick="downloadProductionListPDF()"
-							class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm shadow-sm"
-						>
-							📄 Download Productielijst PDF
-						</button>
-					</div>
-				</div>
-
-				<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-					<div
-						class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-stone-200 p-5"
-					>
-						<div class="mb-3">
-							<h3 class="text-base font-bold text-stone-900">
-								Alfabetische Detail- &amp; Inpaklijst
-							</h3>
-							<p class="text-xs text-stone-500">
-								Elke individuele bestelregel alfabetisch op
-								productnaam met aantallen en personen
-							</p>
-						</div>
-						<div
-							id="prod-alpha-list"
-							class="divide-y divide-stone-100"
-						></div>
-					</div>
-
-					<div
-						class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-stone-200 p-5"
-					>
-						<div class="mb-3">
-							<h3 class="text-base font-bold text-stone-900">
-								Samengevoegde Dagtotalen
-							</h3>
-							<p class="text-xs text-stone-500">
-								Totaal aantal stuks en personen per product voor
-								deze dag
-							</p>
-						</div>
-						<div
-							id="prod-totals-list"
-							class="divide-y divide-stone-100"
-						></div>
-					</div>
-				</div>
-			</section>
-
-			<!-- TAB 4: CLOUD / DRIVE SYNC, PRODUCTLIJST & BACKUP -->
-			<section id="tab-beheer" class="tab-section hidden space-y-6">
-				<!-- Cloud Connection Card -->
+<!-- Cloud Connection Card -->
 				<div
 					class="bg-white rounded-2xl shadow-sm border-2 border-emerald-500 p-5 space-y-4"
 				>
@@ -580,7 +159,7 @@
 						class="flex flex-wrap items-center justify-between gap-2"
 					>
 						<div>
-							<h3 class="text-base font-bold text-stone-900">
+							<h3 class="sec-title">
 								☁️ Online Opslag (Google Drive JSON-bestand of
 								Apps Script / API)
 							</h3>
@@ -601,7 +180,7 @@
 					<div class="grid grid-cols-1 md:grid-cols-12 gap-3">
 						<div class="md:col-span-4">
 							<label
-								class="block text-xs font-semibold text-stone-600 mb-1"
+								class="lbl"
 								>Opslagmethode</label
 							>
 							<select
@@ -624,7 +203,7 @@
 						<div class="md:col-span-8">
 							<label
 								id="cloud-url-label"
-								class="block text-xs font-semibold text-stone-600 mb-1"
+								class="lbl"
 								>Google OAuth Client ID (Web client)</label
 							>
 							<input
@@ -641,7 +220,7 @@
 						>
 							<div>
 								<label
-									class="block text-xs font-semibold text-stone-600 mb-1"
+									class="lbl"
 									>Bestandsnaam in Google Drive</label
 								>
 								<input
@@ -653,7 +232,7 @@
 							</div>
 							<div>
 								<label
-									class="block text-xs font-semibold text-stone-600 mb-1"
+									class="lbl"
 									>Google Drive File ID (optioneel,
 									automatisch bij aanmaken)</label
 								>
@@ -666,7 +245,7 @@
 							</div>
 							<div>
 								<label
-									class="block text-xs font-semibold text-stone-600 mb-1"
+									class="lbl"
 									>Sessie bewaren (minuten, max ~60)</label
 								>
 								<input
@@ -685,7 +264,7 @@
 							class="md:col-span-12 hidden"
 						>
 							<label
-								class="block text-xs font-semibold text-stone-600 mb-1"
+								class="lbl"
 								>API Key / Bearer Token / PIN (optioneel)</label
 							>
 							<input
@@ -753,53 +332,322 @@
 					</div>
 				</div>
 
-				<!-- Fluo Stiften per Afhaaldag -->
-				<div
-					class="bg-white rounded-2xl shadow-sm border border-stone-200 p-5 space-y-4"
-				>
+<!-- Local JSON Backup -->
 					<div
-						class="flex flex-wrap items-center justify-between gap-3"
+						class="card card-spaced"
 					>
-						<div>
-							<h3 class="text-base font-bold text-stone-900">
-								🖍️ Fluo Stiften per Afhaaldag
-							</h3>
-							<p class="text-xs text-stone-500">
-								Koppel per afhaaldatum een aparte fluokleur voor
-								het pakbonnummer in het app-overzicht én op de
-								gegenereerde PDF.
-							</p>
-						</div>
-						<div class="flex flex-wrap items-center gap-2">
-							<input
-								type="date"
-								id="marker-custom-date"
-								value="2026-12-24"
-								class="rounded-xl border border-stone-300 px-3 py-1.5 text-xs font-bold"
-							/>
+						<h3 class="sec-title">
+							💾 Backup &amp; herstel
+						</h3>
+						<p class="text-sm text-stone-600">
+							Naast de online opslag houdt de app ook lokaal in de
+							browser een kopie bij zodat je ook bij een
+							tijdelijke verbindingsonderbreking verder kunt
+							werken.
+						</p>
+						<div class="flex flex-wrap gap-3">
 							<button
 								type="button"
-								onclick="addOrFocusMarkerDate()"
-								class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-stone-950 font-bold text-xs"
+								onclick="exportBackupJSON()"
+								class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm"
 							>
-								+ Dag toevoegen
+								⬇️ Download Backup (.json)
 							</button>
+							<label
+								class="px-4 py-2.5 rounded-xl bg-stone-800 hover:bg-stone-900 text-white font-bold text-sm cursor-pointer"
+							>
+								⬆️ Herstel Backup (.json)
+								<input
+									type="file"
+									accept=".json"
+									onchange="importBackupJSON(event)"
+									class="hidden"
+								/>
+							</label>
 						</div>
 					</div>
-					<div
-						id="day-marker-colors-container"
-						class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"
-					></div>
+			</div>
+		</div>
+
+
+		<!-- Main Container -->
+		<main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 no-print">
+			<!-- TAB 1: INVOEREN -->
+			<section id="tab-invoeren" class="tab-section space-y-6">
+				<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+					<!-- Left: Boekje & Klant -->
+					<div class="lg:col-span-5 space-y-5">
+						<div
+							class="card"
+						>
+							<div class="flex items-center justify-between mb-4">
+								<h2 class="sec-title">
+									Boekje &amp; Pagina
+								</h2>
+								<span
+									id="live-order-id"
+									class="px-3 py-1 rounded-lg bg-amber-100 text-amber-900 font-mono font-bold text-sm border border-amber-300"
+								>
+									24122026-A1
+								</span>
+							</div>
+
+							<div
+								class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4"
+							>
+								<div>
+									<label
+										class="lbl"
+										>Afhaaldatum</label
+									>
+									<input
+										type="date"
+										id="order-date"
+										value="2026-12-24"
+										onchange="onBookContextChange()"
+										class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm font-medium focus:ring-2 focus:ring-amber-500 focus:outline-none"
+									/>
+									<p id="order-date-busy-hint" class="text-xs text-amber-700 mt-1 hidden"></p>
+								</div>
+								<div>
+									<label
+										class="lbl"
+										>Boekje (A–E)</label
+									>
+									<select
+										id="order-book"
+										onchange="onBookContextChange()"
+										class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm font-bold focus:ring-2 focus:ring-amber-500 focus:outline-none"
+									>
+										<option value="A">Boekje A</option>
+										<option value="B">Boekje B</option>
+										<option value="C">Boekje C</option>
+										<option value="D">Boekje D</option>
+										<option value="E">Boekje E</option>
+									</select>
+								</div>
+								<div>
+									<label
+										class="lbl"
+										>Pagina (1–50)</label
+									>
+									<input
+										type="number"
+										id="order-page"
+										min="1"
+										max="50"
+										value="1"
+										oninput="onPageNumberInput()"
+										class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm font-bold focus:ring-2 focus:ring-amber-500 focus:outline-none"
+									/>
+								</div>
+							</div>
+
+							<!-- Page Conflict Warning -->
+							<div
+								id="page-warning"
+								class="hidden mb-4 p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs flex items-center justify-between gap-2"
+							>
+								<span id="page-warning-text"
+									>Let op: deze pagina is al bezet.</span
+								>
+								<button
+									type="button"
+									onclick="loadExistingIntoForm()"
+									class="px-2.5 py-1 rounded-lg bg-amber-600 text-white font-semibold hover:bg-amber-700 shrink-0"
+								>
+									Bewerken
+								</button>
+							</div>
+
+							<!-- Visual Grid 1-50 -->
+							<div>
+								<div
+									class="flex items-center justify-between text-xs text-stone-500 mb-2"
+								>
+									<span
+										>Overzicht pagina's (klik om te
+										kiezen):</span
+									>
+									<span
+										><span
+											class="inline-block w-2.5 h-2.5 rounded-sm bg-emerald-100 border border-emerald-400 mr-1"
+										></span
+										>Vrij
+										<span
+											class="inline-block w-2.5 h-2.5 rounded-sm bg-rose-500 ml-2 mr-1"
+										></span
+										>Bezet</span
+									>
+								</div>
+								<div
+									id="page-grid"
+									class="grid grid-cols-10 gap-1"
+								></div>
+							</div>
+						</div>
+
+						<!-- Customer Info -->
+						<div
+							class="card card-spaced"
+						>
+							<h2 class="sec-title">
+								Klantgegevens &amp; Betaling
+							</h2>
+							<div>
+								<label
+									class="lbl"
+									>Naam klant *</label
+								>
+								<input
+									type="text"
+									id="customer-name"
+									placeholder="Bijv. Janssens Sofie"
+									class="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none"
+								/>
+							</div>
+							<div>
+								<label
+									class="lbl"
+									>Telefoonnummer</label
+								>
+								<input
+									type="tel"
+									id="customer-phone"
+									placeholder="Bijv. 0470 12 34 56"
+									oninput="onCustomerPhoneInput()"
+									onblur="onCustomerPhoneInput()"
+									class="w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none"
+								/>
+								<p id="customer-known-hint" class="text-xs text-emerald-700 mt-1 hidden"></p>
+							</div>
+							<div>
+								<label
+									class="lbl"
+									>Betaalstatus (standaard: Reeds
+									Betaald)</label
+								>
+								<div class="grid grid-cols-2 gap-2">
+									<button
+										type="button"
+										id="btn-paid-true"
+										onclick="setPaidStatus(true)"
+										class="py-2.5 px-3 rounded-xl font-bold text-sm border-2 border-emerald-600 bg-emerald-600 text-white shadow-sm"
+									>
+										✓ Reeds Betaald
+									</button>
+									<button
+										type="button"
+										id="btn-paid-false"
+										onclick="setPaidStatus(false)"
+										class="py-2.5 px-3 rounded-xl font-bold text-sm border-2 border-stone-200 bg-stone-50 text-stone-600 hover:border-rose-400"
+									>
+										Bij afhaling
+									</button>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<!-- Right: Product Selector & Order Lines -->
+					<div class="lg:col-span-7 space-y-5">
+						<div
+							class="card"
+						>
+							<div
+								class="flex flex-wrap items-center justify-between gap-2 mb-3"
+							>
+								<h2 class="sec-title">
+									Producten toevoegen aan bestelling
+								</h2>
+								<span class="text-xs text-stone-500"
+									>Klik op een product om toe te voegen</span
+								>
+							</div>
+
+							<div class="relative mb-3">
+								<input
+									type="text"
+									id="product-search"
+									oninput="renderProductButtons()"
+									placeholder="Zoek product (bijv. fondue, raclette, kaaskroket, truffel...)"
+									class="w-full rounded-xl border border-stone-300 pl-3.5 pr-9 py-2.5 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none"
+								/>
+								<button
+									type="button"
+									onclick="
+										document.getElementById(
+											'product-search',
+										).value = '';
+										renderProductButtons();
+									"
+									class="absolute right-3 top-2.5 text-stone-400 hover:text-stone-700 text-sm font-bold"
+								>
+									✕
+								</button>
+							</div>
+
+							<div
+								id="product-chips"
+								class="max-h-56 overflow-y-auto flex flex-wrap gap-1.5 p-2 bg-stone-50 rounded-xl border border-stone-200"
+							></div>
+						</div>
+
+						<div
+							class="card"
+						>
+							<div class="flex items-center justify-between mb-3">
+								<h2 class="sec-title">
+									Bestelde regels (<span id="draft-count"
+										>0</span
+									>)
+								</h2>
+								<button
+									type="button"
+									onclick="addCustomLine()"
+									class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700"
+								>
+									+ Vrije regel toevoegen
+								</button>
+							</div>
+
+							<div
+								id="draft-items-container"
+								class="space-y-2.5 min-h-[120px]"
+							>
+								<p
+									class="text-sm text-stone-400 italic py-6 text-center"
+								>
+									Nog geen producten geselecteerd. Klik
+									hierboven op een product.
+								</p>
+							</div>
+
+							<div
+								class="mt-6 pt-4 border-t border-stone-200 flex flex-wrap items-center justify-between gap-3"
+							>
+								<button
+									type="button"
+									onclick="resetFormKeepBook()"
+									class="px-4 py-2.5 rounded-xl border border-stone-300 text-stone-700 text-sm font-semibold hover:bg-stone-100"
+								>
+									Formulier leegmaken
+								</button>
+								<button
+									type="button"
+									onclick="saveCurrentOrder()"
+									class="px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-stone-950 font-extrabold text-sm shadow-md"
+								>
+									💾 Bestelling Opslaan &amp; Volgende Pagina
+								</button>
+							</div>
+						</div>
+					</div>
 				</div>
 
-				<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-					<!-- Product Management -->
-					<div
-						class="bg-white rounded-2xl shadow-sm border border-stone-200 p-5 space-y-4"
-					>
-						<h3 class="text-base font-bold text-stone-900">
-							Productassortiment beheren
-						</h3>
+				<details class="card">
+					<summary class="sec-title cursor-pointer select-none">🧀 Producten beheren</summary>
+					<p class="text-xs text-stone-500 mt-1 mb-3">Voeg producten toe aan het assortiment of pas de standaardwaarden aan. Nieuwe producten verschijnen meteen bij de productknoppen hierboven.</p>
 						<div
 							class="space-y-2 bg-stone-50 p-3 rounded-xl border border-stone-200"
 						>
@@ -863,290 +711,218 @@
 							id="catalog-list"
 							class="max-h-80 overflow-y-auto divide-y divide-stone-100 border border-stone-200 rounded-xl p-2"
 						></div>
-					</div>
+				</details>
 
-					<!-- Local JSON Backup -->
-					<div
-						class="bg-white rounded-2xl shadow-sm border border-stone-200 p-5 space-y-4"
-					>
-						<h3 class="text-base font-bold text-stone-900">
-							Extra Veiligheidsbackup (.json)
-						</h3>
-						<p class="text-sm text-stone-600">
-							Naast de online opslag houdt de app ook lokaal in de
-							browser een kopie bij zodat je ook bij een
-							tijdelijke verbindingsonderbreking verder kunt
-							werken.
-						</p>
-						<div class="flex flex-wrap gap-3">
-							<button
-								type="button"
-								onclick="exportBackupJSON()"
-								class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm"
-							>
-								⬇️ Download Backup (.json)
-							</button>
-							<label
-								class="px-4 py-2.5 rounded-xl bg-stone-800 hover:bg-stone-900 text-white font-bold text-sm cursor-pointer"
-							>
-								⬆️ Herstel Backup (.json)
-								<input
-									type="file"
-									accept=".json"
-									onchange="importBackupJSON(event)"
-									class="hidden"
-								/>
-							</label>
-						</div>
-					</div>
-				</div>
 			</section>
 
-			<!-- TAB 5: STATISTIEKEN -->
+			<!-- TAB 2: ZOEKEN, BEHEREN & PDF -->
+			<section id="tab-zoeken" class="tab-section hidden space-y-5">
+				<div
+					class="card"
+				>
+					<div
+						class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end"
+					>
+						<div class="md:col-span-4">
+							<label
+								class="lbl"
+								>Filter op afhaaldatum</label
+							>
+							<div class="flex gap-2">
+								<input
+									type="date"
+									id="search-date"
+									onchange="renderOrdersList()"
+									class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm font-medium"
+								/>
+								<button
+									type="button"
+									onclick="
+										document.getElementById(
+											'search-date',
+										).value = '';
+										renderOrdersList();
+									"
+									class="px-3 py-2 rounded-xl bg-stone-100 text-xs font-semibold text-stone-700 hover:bg-stone-200"
+								>
+									Alle
+								</button>
+							</div>
+						</div>
+
+						<div class="md:col-span-4">
+							<label
+								class="lbl"
+								>Zoek op klant, telefoon, ID (A5) of
+								product</label
+							>
+							<input
+								type="text"
+								id="search-query"
+								oninput="renderOrdersList()"
+								placeholder="Typ naam, telefoon, B12, fondue..."
+								class="w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm"
+							/>
+						</div>
+
+						<div
+							class="md:col-span-4 flex flex-wrap gap-2 justify-end"
+						>
+							<button
+								type="button"
+								onclick="downloadSortedPDF('search-date')"
+								class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm shadow-sm flex items-center gap-1.5"
+							>
+								📄 Download Pakbonnen PDF (A1 → E50)
+							</button>
+							<button
+								type="button"
+								onclick="downloadProductionListPDF()"
+								class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm shadow-sm"
+							>
+								📄 Download Productielijst PDF
+							</button>
+						</div>
+					</div>
+					<p id="search-busy-warning" class="text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-300 rounded-xl px-3 py-2 mt-4 hidden"></p>
+					<div class="flex flex-wrap items-center gap-3 mt-4 pt-4 border-t border-stone-100">
+						<span class="text-xs font-semibold text-stone-700 shrink-0">🖍️ Fluo stift voor deze dag:</span>
+						<div id="day-marker-colors-container" class="flex flex-wrap items-center gap-2"></div>
+					</div>
+				</div>
+				<div
+					id="orders-list-container"
+					class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
+				></div>
+			</section>
+
+
+			<!-- TAB 3: STATISTIEKEN -->
 			<section id="tab-statistieken" class="tab-section hidden space-y-6">
-				<!-- Top Filter / Header Card -->
-				<div
-					class="bg-white rounded-2xl shadow-sm border border-stone-200 p-5 flex flex-wrap items-center justify-between gap-4"
-				>
+				<!-- Header -->
+				<div class="card flex flex-wrap items-center justify-between gap-4">
 					<div>
-						<h2 class="text-base font-bold text-stone-900">
-							📊 Statistieken &amp; Overzicht
-							Eindejaarsbestellingen
-						</h2>
+						<h2 class="sec-title">📊 Statistieken — Eindejaarsbestellingen</h2>
 						<p class="text-xs text-stone-500">
-							Overzicht van alle opgeslagen bestellingen,
-							verkochte stuks en totaal aantal voorziene personen.
+							Alles hieronder telt over alle afhaaldatums samen — geen datumfilter meer.
 						</p>
 					</div>
-					<div class="flex flex-wrap items-center gap-2.5">
-						<label class="text-xs font-semibold text-stone-600"
-							>Filter datum:</label
-						>
-						<select
-							id="stats-date-filter"
-							onchange="renderStatistics()"
-							class="rounded-xl border border-stone-300 px-3 py-2 text-xs font-bold bg-white"
-						>
-							<option value="">Alle datums samen</option>
-						</select>
-						<button
-							type="button"
-							onclick="renderStatistics()"
-							class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-stone-950 font-bold text-xs shadow-sm"
-						>
-							🔄 Vernieuwen
-						</button>
+					<button type="button" onclick="renderStatistics()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-stone-950 font-bold text-xs shadow-sm">
+						🔄 Vernieuwen
+					</button>
+				</div>
+
+				<!-- In één oogopslag -->
+				<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+					<div class="card flex flex-col justify-between">
+						<span class="text-[11px] font-bold uppercase tracking-wider text-stone-400">Bestellingen</span>
+						<p id="stat-kpi-orders" class="text-3xl font-extrabold text-stone-900 mt-1">0</p>
+						<p id="stat-kpi-orders-sub" class="text-xs text-stone-500 mt-3 pt-2 border-t border-stone-100">0 unieke producten besteld</p>
+					</div>
+					<div class="card flex flex-col justify-between">
+						<span class="text-[11px] font-bold uppercase tracking-wider text-stone-400">Unieke klanten</span>
+						<p id="stat-kpi-customers" class="text-3xl font-extrabold text-stone-900 mt-1">0</p>
+						<p class="text-xs text-stone-500 mt-3 pt-2 border-t border-stone-100">Op basis van het telefoonnummer</p>
+					</div>
+					<div class="bg-white rounded-2xl shadow-sm border-2 border-amber-400 p-5 flex flex-col justify-between">
+						<span class="text-[11px] font-bold uppercase tracking-wider text-amber-700">Voorziene personen</span>
+						<p id="stat-kpi-persons" class="text-3xl font-extrabold text-stone-900 mt-1">0 pers.</p>
+						<p id="stat-kpi-persons-sub" class="text-xs text-stone-600 mt-3 pt-2 border-t border-amber-100">Planken: 0p • Raclette: 0p • Fondue: 0p</p>
+					</div>
+					<div class="card flex flex-col justify-between">
+						<span class="text-[11px] font-bold uppercase tracking-wider text-stone-400">Bestelde stuks</span>
+						<p id="stat-kpi-items" class="text-3xl font-extrabold text-stone-900 mt-1">0</p>
+						<p class="text-xs text-stone-500 mt-3 pt-2 border-t border-stone-100">Som van alle aantallen (qty)</p>
+					</div>
+					<div class="card flex flex-col justify-between">
+						<span class="text-[11px] font-bold uppercase tracking-wider text-stone-400">Betaald</span>
+						<p id="stat-kpi-paid" class="text-3xl font-extrabold text-stone-900 mt-1">0 van 0</p>
+						<div class="mt-3 pt-2 border-t border-stone-100">
+							<div class="w-full bg-stone-100 rounded-full h-2.5 overflow-hidden">
+								<div id="stat-kpi-paid-bar" class="bg-emerald-500 h-2.5 rounded-full transition-all" style="width: 0%"></div>
+							</div>
+							<p id="stat-kpi-paid-sub" class="text-xs text-stone-500 mt-1.5">0% betaald</p>
+						</div>
+					</div>
+					<div class="card flex flex-col justify-between">
+						<span class="text-[11px] font-bold uppercase tracking-wider text-stone-400">Gemiddeld per bestelling</span>
+						<p id="stat-kpi-avg" class="text-3xl font-extrabold text-stone-900 mt-1">0,0 pers.</p>
+						<p id="stat-kpi-avg-sub" class="text-xs text-stone-500 mt-3 pt-2 border-t border-stone-100">0,0 stuks per bestelling</p>
 					</div>
 				</div>
 
-				<!-- KPI Cards -->
-				<div
-					class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
-				>
-					<!-- Total Orders & Items -->
-					<div
-						class="bg-white rounded-2xl shadow-sm border border-stone-200 p-5 flex flex-col justify-between"
-					>
+				<!-- Drukte & planning -->
+				<div class="card card-spaced">
+					<div class="flex flex-wrap items-center justify-between gap-2">
 						<div>
-							<span
-								class="text-[11px] font-bold uppercase tracking-wider text-stone-400"
-								>Totaal Bestellingen</span
-							>
-							<p
-								id="stat-total-orders"
-								class="text-3xl font-extrabold text-stone-900 mt-1"
-							>
-								0
-							</p>
+							<h3 class="sec-title">📅 Drukte &amp; planning</h3>
+							<p class="text-xs text-stone-500">Aantal bestellingen en voorziene personen per afhaaldag — zo zie je meteen welke dag het drukst wordt. Een dag telt als druk bij ≥ 100 bestellingen en ≥ 1,5× het gemiddelde aantal bestellingen per afhaaldag.</p>
 						</div>
-						<p
-							id="stat-total-items-sub"
-							class="text-xs text-stone-500 mt-3 pt-2 border-t border-stone-100"
-						>
-							0 bestelde stuks in totaal
-						</p>
+						<span id="stat-days-count-badge" class="px-3 py-1 rounded-xl bg-stone-100 text-stone-700 font-bold text-xs">0 afhaaldagen</span>
 					</div>
-
-					<!-- Total Persons Served -->
-					<div
-						class="bg-white rounded-2xl shadow-sm border-2 border-amber-400 p-5 flex flex-col justify-between"
-					>
-						<div>
-							<span
-								class="text-[11px] font-bold uppercase tracking-wider text-amber-700"
-								>Totaal Voorziene Personen</span
-							>
-							<p
-								id="stat-total-persons"
-								class="text-3xl font-extrabold text-stone-900 mt-1"
-							>
-								0 pers.
-							</p>
-						</div>
-						<p
-							id="stat-persons-breakdown-sub"
-							class="text-xs text-stone-600 mt-3 pt-2 border-t border-amber-100"
-						>
-							Planken: 0p • Raclette: 0p • Fondue: 0p
-						</p>
-					</div>
-
-					<!-- Most Ordered Product -->
-					<div
-						class="bg-white rounded-2xl shadow-sm border border-emerald-200 p-5 flex flex-col justify-between"
-					>
-						<div>
-							<span
-								class="text-[11px] font-bold uppercase tracking-wider text-emerald-700"
-								>🏆 Meest Bestelde Product</span
-							>
-							<p
-								id="stat-most-product"
-								class="text-base font-extrabold text-stone-900 mt-1.5 leading-snug"
-							>
-								—
-							</p>
-						</div>
-						<p
-							id="stat-most-product-sub"
-							class="text-xs text-emerald-800 font-semibold mt-3 pt-2 border-t border-stone-100"
-						>
-							0 stuks in 0 bestellingen
-						</p>
-					</div>
-
-					<!-- Least Ordered Product -->
-					<div
-						class="bg-white rounded-2xl shadow-sm border border-rose-200 p-5 flex flex-col justify-between"
-					>
-						<div>
-							<span
-								class="text-[11px] font-bold uppercase tracking-wider text-rose-700"
-								>📉 Minst Bestelde Product</span
-							>
-							<p
-								id="stat-least-product"
-								class="text-base font-extrabold text-stone-900 mt-1.5 leading-snug"
-							>
-								—
-							</p>
-						</div>
-						<p
-							id="stat-least-product-sub"
-							class="text-xs text-rose-800 font-semibold mt-3 pt-2 border-t border-stone-100"
-						>
-							0 stuks in 0 bestellingen
-						</p>
-					</div>
-				</div>
-
-				<!-- Category Breakdown of Persons (Kaasplanken, Raclette, Fondue, Overige) -->
-				<div
-					class="bg-white rounded-2xl shadow-sm border border-stone-200 p-5"
-				>
-					<div
-						class="flex flex-wrap items-center justify-between gap-2 mb-4"
-					>
-						<div>
-							<h3 class="text-base font-bold text-stone-900">
-								🧀 Verdeling Voorziene Personen per Categorie
-							</h3>
-							<p class="text-xs text-stone-500">
-								Som van alle ingevulde aantallen personen
-								(kaasplanken, raclette, fondue en andere
-								schotels) + hoeveelheid kaas bij raclette (200g
-								/ 250g p.p.).
-							</p>
-						</div>
-						<span
-							id="stat-raclette-kg-badge"
-							class="px-3 py-1 rounded-xl bg-amber-100 text-amber-950 font-extrabold text-xs border border-amber-300"
-						>
-							Raclette p.p.: 0 kg
-						</span>
-					</div>
-					<div
-						id="stat-category-cards"
-						class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"
-					></div>
-				</div>
-
-				<!-- Chart 1: Orders per Day -->
-				<div
-					class="bg-white rounded-2xl shadow-sm border border-stone-200 p-5 space-y-4"
-				>
-					<div
-						class="flex flex-wrap items-center justify-between gap-2"
-					>
-						<div>
-							<h3 class="text-base font-bold text-stone-900">
-								📅 Bestellingen per Afhaaldag
-							</h3>
-							<p class="text-xs text-stone-500">
-								Aantal bestellingen en voorziene personen per
-								dag waarop besteld is.
-							</p>
-						</div>
-						<span
-							id="stat-days-count-badge"
-							class="px-3 py-1 rounded-xl bg-stone-100 text-stone-700 font-bold text-xs"
-						>
-							0 afhaaldagen
-						</span>
-					</div>
-					<div class="relative w-full h-72">
+					<div class="relative w-full h-72 mt-2">
 						<canvas id="chart-orders-per-day"></canvas>
 					</div>
+					<div id="stat-top-day" class="mt-4 rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 text-sm text-amber-950">Nog geen bestellingen — geen topdag.</div>
+					<div class="overflow-x-auto mt-4">
+						<table class="w-full text-sm">
+							<thead>
+								<tr class="text-left text-[11px] uppercase tracking-wider text-stone-400 border-b border-stone-200">
+									<th class="py-2 pr-3 font-bold">Afhaaldatum</th>
+									<th class="py-2 pr-3 font-bold text-right">Bestellingen</th>
+									<th class="py-2 pr-3 font-bold text-right">Personen</th>
+									<th class="py-2 font-bold text-right">Stuks</th>
+								</tr>
+							</thead>
+							<tbody id="stat-day-table"></tbody>
+						</table>
+					</div>
 				</div>
 
-				<!-- Chart 2: All Products & How Often Ordered -->
-				<div
-					class="bg-white rounded-2xl shadow-sm border border-stone-200 p-5 space-y-4"
-				>
-					<div
-						class="flex flex-wrap items-center justify-between gap-3"
-					>
+				<!-- Wat verkoopt er? -->
+				<div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+					<div class="card">
+						<h3 class="sec-title">🏆 Top 5 producten</h3>
+						<p class="text-xs text-stone-500 mb-4">Meest bestelde producten, op aantal stuks.</p>
+						<div id="stat-top-products" class="space-y-3"></div>
+					</div>
+					<div class="card">
+						<h3 class="sec-title">🧀 Verdeling personen per categorie</h3>
+						<p class="text-xs text-stone-500 mb-4">Som van alle ingevulde aantallen personen per categorie.</p>
+						<div id="stat-category-cards" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+						<p id="stat-raclette-kg" class="mt-3 text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">Geschatte raclettekaas: 0,0 kg</p>
+						<div id="stat-devices" class="mt-3 text-sm text-stone-700"></div>
+					</div>
+				</div>
+
+				<!-- Nog niet besteld -->
+				<div class="card">
+					<h3 class="sec-title">📦 Nog niet besteld</h3>
+					<p class="text-xs text-stone-500 mb-3">Catalogusproducten waar nog geen enkele bestelling voor is — handig om te zien wat er (nog) niet loopt.</p>
+					<div id="stat-never-ordered" class="text-sm text-stone-700"></div>
+				</div>
+
+				<!-- Nog te betalen -->
+				<div class="card">
+					<div class="flex flex-wrap items-center justify-between gap-2 mb-3">
 						<div>
-							<h3 class="text-base font-bold text-stone-900">
-								📈 Alle Bestelde Producten &amp; Aantallen
-							</h3>
-							<p class="text-xs text-stone-500">
-								Overzicht van hoe vaak elk product besteld werd
-								(gesorteerd van meest naar minst besteld).
-							</p>
+							<h3 class="sec-title">💶 Nog te betalen</h3>
+							<p class="text-xs text-stone-500">Onbetaalde bestellingen, oudste eerst. Betalen markeer je in tabblad 2.</p>
 						</div>
-						<div class="flex flex-wrap items-center gap-2">
-							<label
-								class="inline-flex items-center gap-1.5 text-xs font-semibold text-stone-700 bg-stone-100 px-3 py-1.5 rounded-xl cursor-pointer"
-							>
-								<input
-									type="checkbox"
-									id="stats-include-zero-catalog"
-									onchange="renderStatistics()"
-									class="rounded accent-amber-600"
-								/>
-								Toon ook 0x bestelde catalogusproducten
-							</label>
-						</div>
+						<span id="stat-unpaid-count" class="px-3 py-1 rounded-xl bg-rose-100 text-rose-800 font-bold text-xs">0 openstaand</span>
 					</div>
-					<div
-						id="chart-products-wrapper"
-						class="relative w-full"
-						style="height: 360px"
-					>
-						<canvas id="chart-products-count"></canvas>
-					</div>
+					<div id="stat-unpaid-list" class="space-y-2"></div>
 				</div>
 
 				<!-- Breakdown: Product + Aantal Personen -->
 				<div
-					class="bg-white rounded-2xl shadow-sm border border-stone-200 p-5 space-y-4"
+					class="card card-spaced"
 				>
 					<div
 						class="flex flex-wrap items-center justify-between gap-2"
 					>
 						<div>
-							<h3 class="text-base font-bold text-stone-900">
+							<h3 class="sec-title">
 								📋 Totaaloverzicht per Product &amp; Aantal
 								Personen
 							</h3>
@@ -1179,6 +955,193 @@
 					></div>
 				</div>
 			</section>
+
+			<!-- TAB 4: KAASPLANKEN -->
+			<section id="tab-kaasplanken" class="tab-section hidden space-y-6">
+				<!-- Summary: automatic tally from all orders -->
+				<div class="card">
+					<div class="flex flex-wrap items-center justify-between gap-3">
+						<div>
+							<h2 class="sec-title">Kaasplanken &amp; Vleesschotels — Bestellijst</h2>
+							<p class="text-xs text-stone-500 mt-1">
+								Automatisch berekend uit alle bestellingen samen (alle datums). Een
+								bestelregel telt mee als de productnaam overeenkomt met een schotelnaam
+								én het aantal personen overeenkomt met een variant van die schotel.
+							</p>
+						</div>
+						<div class="flex flex-wrap gap-2">
+							<button
+								type="button"
+								onclick="plateRenderTab()"
+								class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-stone-950 font-bold text-xs shadow-sm"
+							>
+								🔄 Vernieuwen
+							</button>
+							<button
+								type="button"
+								onclick="plateDownloadShoppingListPDF()"
+								class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs shadow-sm"
+							>
+								📄 Download Bestellijst PDF
+							</button>
+						</div>
+					</div>
+
+					<div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-5">
+						<div class="bg-stone-50 rounded-xl border border-stone-200 p-4">
+							<span class="text-[11px] font-bold uppercase tracking-wider text-stone-400">Schotels in bestellingen</span>
+							<p id="plate-summary-total-platters" class="text-2xl font-extrabold text-stone-900 mt-1">0 schotels</p>
+						</div>
+						<div class="bg-stone-50 rounded-xl border border-stone-200 p-4">
+							<span class="text-[11px] font-bold uppercase tracking-wider text-stone-400">Totaal te bestellen</span>
+							<p id="plate-summary-total-kg" class="text-2xl font-extrabold text-amber-700 mt-1">0,00 kg</p>
+						</div>
+						<div class="bg-stone-50 rounded-xl border border-stone-200 p-4">
+							<span class="text-[11px] font-bold uppercase tracking-wider text-stone-400">Personen totaal</span>
+							<p id="plate-summary-total-persons" class="text-2xl font-extrabold text-stone-900 mt-1">0 personen</p>
+						</div>
+					</div>
+
+					<div class="flex flex-wrap items-center justify-between gap-2 mt-5 pt-4 border-t border-stone-100">
+						<span class="text-xs font-semibold text-stone-700">Snijverlies marge: <span class="text-stone-500">(op snijwaren)</span></span>
+						<div class="flex bg-stone-100 rounded-lg p-0.5 border border-stone-200 text-xs font-semibold">
+							<button type="button" onclick="plateSetWasteBuffer(0)" id="plate-waste-btn-0" class="px-2.5 py-1 rounded-md bg-amber-600 text-white transition">0%</button>
+							<button type="button" onclick="plateSetWasteBuffer(5)" id="plate-waste-btn-5" class="px-2.5 py-1 rounded-md text-stone-600 hover:text-stone-900 transition">+5%</button>
+							<button type="button" onclick="plateSetWasteBuffer(10)" id="plate-waste-btn-10" class="px-2.5 py-1 rounded-md text-stone-600 hover:text-stone-900 transition">+10%</button>
+						</div>
+					</div>
+				</div>
+
+				<div id="plate-summary-empty" class="card text-center py-10">
+					<p class="text-sm font-medium text-stone-700">Nog geen kaasplanken of vleesschotels in de bestellingen</p>
+					<p class="text-xs text-stone-500 mt-1">Voeg in tabblad 1 een bestelregel toe met een schotelnaam (bv. Lactosevrij Genieten) en het aantal personen van een variant.</p>
+				</div>
+
+				<div id="plate-summary-active" class="hidden space-y-6">
+					<div class="card">
+						<h3 class="sec-title mb-2">Geselecteerde Planken &amp; Schotels</h3>
+						<ul id="plate-summary-platters-breakdown" class="space-y-1.5 text-sm"></ul>
+					</div>
+
+					<div id="plate-summary-cheese-section" class="card hidden">
+						<div class="flex items-center justify-between mb-3">
+							<h3 class="sec-title">🧀 Benodigde Kazen</h3>
+							<span id="plate-summary-cheese-subtotal" class="text-[11px] font-semibold text-amber-800 bg-amber-500/15 px-2 py-0.5 rounded">0 g</span>
+						</div>
+						<div id="plate-summary-cheeses-list" class="space-y-2.5"></div>
+					</div>
+
+					<div id="plate-summary-meat-section" class="card hidden">
+						<div class="flex items-center justify-between mb-3">
+							<h3 class="sec-title">🥩 Benodigde Vleeswaren</h3>
+							<span id="plate-summary-meat-subtotal" class="text-[11px] font-semibold text-rose-800 bg-rose-500/15 px-2 py-0.5 rounded">0 g</span>
+						</div>
+						<div id="plate-summary-meats-list" class="space-y-2.5"></div>
+					</div>
+
+					<div class="card">
+						<h3 class="sec-title mb-2.5">Planken &amp; Garnituur</h3>
+						<div id="plate-summary-garnishes-list" class="space-y-2 text-sm"></div>
+					</div>
+
+					<div id="plate-summary-unmatched-section" class="card hidden border-2 border-red-200">
+						<h3 class="sec-title text-red-800 mb-1">⚠️ Niet gekoppeld aan een schotelvariant</h3>
+						<p class="text-xs text-stone-500 mb-3">
+							Deze bestelregels hebben wel een schotelnaam, maar geen variant voor dit
+							aantal personen. Pas het aantal personen in de bestelling aan, of voeg
+							een variant met dit aantal personen toe bij het beheren van de schotels hieronder.
+						</p>
+						<ul id="plate-summary-unmatched-list" class="space-y-1.5 text-sm"></ul>
+					</div>
+				</div>
+
+				<!-- Manage plates -->
+				<div class="card">
+					<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+						<div>
+							<h2 class="sec-title">Kaasplanken &amp; Vleesschotels Beheren</h2>
+							<p class="text-xs text-stone-500 mt-1">Voeg nieuwe schotels toe of maak extra persoonsvarianten. Schotels worden mee opgeslagen in dezelfde back-up en Google Drive JSON als de bestellingen.</p>
+						</div>
+						<div class="flex flex-wrap items-center gap-2 shrink-0">
+							<button type="button" onclick="plateOpenNewPlateForm()" class="px-4 py-2.5 bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs rounded-xl transition shadow-sm">
+								+ Nieuwe Schotel / Variant
+							</button>
+						</div>
+					</div>
+				</div>
+
+				<!-- Add / Edit Form -->
+				<div id="plate-editor-card" class="hidden card border-2 border-amber-500/40">
+					<div class="flex items-center justify-between pb-4 mb-5 border-b border-stone-200">
+						<h3 id="plate-editor-title" class="sec-title">Nieuwe Schotel Toevoegen</h3>
+						<button type="button" onclick="plateClosePlateForm()" class="text-stone-400 hover:text-stone-700 p-1 rounded-lg">✕</button>
+					</div>
+
+					<form id="plate-form" onsubmit="plateSavePlateForm(event)" class="space-y-6">
+						<input type="hidden" id="plate-edit-id" />
+
+						<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4">
+							<div class="lg:col-span-5">
+								<label class="lbl">Naam van de plank / schotel *</label>
+								<input type="text" id="plate-field-name" list="plate-existing-plate-names" required placeholder="bv. VLEESSCHOTEL RACLETTE en fondue" class="w-full px-3.5 py-2 bg-white border border-stone-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+								<datalist id="plate-existing-plate-names"></datalist>
+							</div>
+							<div class="lg:col-span-2">
+								<label class="lbl">Categorie *</label>
+								<select id="plate-field-category" class="w-full px-3 py-2 bg-white border border-stone-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+									<option value="Kaasplank">🧀 Kaasplank</option>
+									<option value="Vleesschotel">🥩 Vleesschotel</option>
+								</select>
+							</div>
+							<div class="lg:col-span-2">
+								<label class="lbl">Aantal personen *</label>
+								<input type="number" id="plate-field-persons" min="1" max="50" required placeholder="bv. 4" class="w-full px-3.5 py-2 bg-white border border-stone-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+							</div>
+							<div class="lg:col-span-3">
+								<label class="lbl">Type plank / Drager</label>
+								<input type="text" id="plate-field-board" placeholder="bv. kleine ronde plank" class="w-full px-3.5 py-2 bg-white border border-stone-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+							</div>
+						</div>
+
+						<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+							<div>
+								<label class="lbl">Ondertitel / Richtgewicht (optioneel)</label>
+								<input type="text" id="plate-field-subtitle" placeholder="bv. 125 g p.p. of 250 g per persoon" class="w-full px-3.5 py-2 bg-white border border-stone-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+							</div>
+							<div>
+								<label class="lbl">Garnituur &amp; Extra's</label>
+								<input type="text" id="plate-field-garnish" placeholder="bv. klein potje cornichons, zilveruitjes, rode ajuinkonfijt..." class="w-full px-3.5 py-2 bg-white border border-stone-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+							</div>
+						</div>
+
+						<div class="border-t border-stone-200 pt-5">
+							<div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+								<div>
+									<h4 class="text-sm font-bold text-stone-900">Producten op deze schotel (Kaas / Vlees)</h4>
+									<p class="text-xs text-stone-500">Geef per product het gewicht in gram en de eenheid (snijwaar, heel/half stuk, zakje of aantal sneetjes).</p>
+								</div>
+								<div class="text-sm font-semibold text-amber-800 bg-amber-500/15 px-3 py-1 rounded-lg">
+									Totaalgewicht: <span id="plate-editor-total-weight">0 g</span>
+								</div>
+							</div>
+
+							<div id="plate-editor-cheeses-container" class="space-y-3"></div>
+
+							<button type="button" onclick="plateAddCheeseRow()" class="mt-3 px-3.5 py-2 text-xs font-semibold text-stone-700 bg-stone-100 hover:bg-stone-200 border border-stone-300 rounded-xl transition">
+								+ Product toevoegen
+							</button>
+						</div>
+
+						<div class="flex items-center justify-end gap-3 pt-4 border-t border-stone-200">
+							<button type="button" onclick="plateClosePlateForm()" class="px-4 py-2.5 text-sm font-medium text-stone-600 bg-stone-100 hover:bg-stone-200 rounded-xl transition">Annuleren</button>
+							<button type="submit" class="px-6 py-2.5 text-sm font-semibold text-white bg-amber-600 hover:bg-amber-700 rounded-xl transition shadow-sm">Schotel Opslaan</button>
+						</div>
+					</form>
+				</div>
+
+				<div id="plate-manage-platters-list" class="space-y-6"></div>
+			</section>
+
 		</main>
 
 		<!-- Toast / Action Bar -->
@@ -1307,6 +1270,7 @@
 			const STORAGE_DAY_COLORS_KEY = 'cheese_rebel_day_marker_colors_v1';
 			const STORAGE_PRODUCT_DEFAULTS_KEY =
 				'cheese_rebel_product_defaults_2026_cloud_v1';
+			const STORAGE_PLATES_KEY = 'cheese_rebel_plates_2026_cloud_v1';
 			let productDefaults = {};
 
 			const FLUO_PALETTE = [
@@ -1378,6 +1342,138 @@
 
 			let dayMarkerColors = {};
 
+
+			// ---- Shared helpers (extracted from repeated code; behaviour unchanged) ----
+			const PERSONS_KEYWORDS = ['plank', 'schotel', 'kaasmeester', 'no trouble', 'lactosevrij'];
+
+			function lowerName(name) {
+				return String(name || '').toLowerCase();
+			}
+
+			function includesAny(lower, keywords) {
+				return keywords.some((k) => lower.includes(k));
+			}
+
+			function splitIsoDate(isoDate) {
+				return String(isoDate || '').split('-');
+			}
+
+			function readOrderContext() {
+				const isoDate = document.getElementById('order-date').value;
+				const book = document.getElementById('order-book').value;
+				const page = parseInt(document.getElementById('order-page').value, 10) || 1;
+				return { isoDate, book, page };
+			}
+
+			function getDayOrders(isoDate) {
+				return sortOrdersByBookAndPage(orders.filter((o) => o.date === isoDate));
+			}
+
+			function nowTimeStr() {
+				return new Date().toLocaleTimeString('nl-BE', {
+					hour: '2-digit',
+					minute: '2-digit',
+					second: '2-digit',
+				});
+			}
+
+			function jsonAuthHeaders() {
+				const headers = { 'Content-Type': 'application/json' };
+				if (cloudConfig.token) {
+					headers.Authorization = `Bearer ${cloudConfig.token}`;
+				}
+				return headers;
+			}
+
+			async function getDriveFile() {
+				const token = await ensureDriveToken();
+				const fileId = await findOrCreateDriveFile(token);
+				return { token, fileId };
+			}
+
+			function refreshVisibleTabs() {
+				const visible = [
+					['tab-zoeken', renderOrdersList],
+					['tab-statistieken', renderStatistics],
+					['tab-kaasplanken', plateRenderTab],
+				];
+				visible.forEach(([tabId, render]) => {
+					if (!document.getElementById(tabId).classList.contains('hidden'))
+						render();
+				});
+			}
+
+			function loadJson(key, fallback) {
+				try {
+					const raw = localStorage.getItem(key);
+					return raw ? JSON.parse(raw) : fallback;
+				} catch (e) {
+					return fallback;
+				}
+			}
+
+			function createPdfDoc() {
+				if (!window.jspdf || !window.jspdf.jsPDF) return null;
+				const { jsPDF } = window.jspdf;
+				return new jsPDF({ unit: 'mm', format: 'a4' });
+			}
+
+			function downloadPdfBlob(doc, fileName, toastMsg) {
+				const blob = doc.output('blob');
+				const blobUrl = URL.createObjectURL(blob);
+				const a = document.createElement('a');
+				a.href = blobUrl;
+				a.download = fileName;
+				document.body.appendChild(a);
+				a.click();
+				document.body.removeChild(a);
+				showToast(
+					toastMsg,
+					[
+						{
+							label: 'Open PDF',
+							onClick: () => window.open(blobUrl, '_blank'),
+						},
+						{
+							label: 'Download .pdf',
+							onClick: () => {
+								const l = document.createElement('a');
+								l.href = blobUrl;
+								l.download = fileName;
+								l.click();
+							},
+						},
+					],
+					12000,
+				);
+			}
+
+			function resetCharSpace(doc) {
+				if (typeof doc.setCharSpace !== 'function') return;
+				doc.setCharSpace(0);
+			}
+
+			function chartLegendLabels() {
+				return {
+					font: { family: 'Inter', size: 12, weight: '600' },
+				};
+			}
+
+			function chartAxisFont() {
+				return { family: 'Inter', size: 11 };
+			}
+
+			function barDataset(label, data, backgroundColor, borderColor, borderRadius) {
+				return {
+					label,
+					data,
+					backgroundColor,
+					borderColor,
+					borderWidth: 1,
+					borderRadius,
+				};
+			}
+
 			function loadDayMarkerColors() {
 				try {
 					const raw = localStorage.getItem(STORAGE_DAY_COLORS_KEY);
@@ -1416,73 +1512,41 @@
 				}
 			}
 
-			function addOrFocusMarkerDate() {
-				const d = document.getElementById('marker-custom-date').value;
-				if (!d) return;
-				if (!dayMarkerColors[d]) {
-					const usedIds = new Set(Object.values(dayMarkerColors));
-					const unused =
-						FLUO_PALETTE.find((c) => !usedIds.has(c.id)) ||
-						FLUO_PALETTE[0];
-					dayMarkerColors[d] = unused.id;
-					saveDayMarkerColorsLocal();
-				}
-				renderDayMarkerColorsUI();
-			}
-
 			function renderDayMarkerColorsUI() {
 				const container = document.getElementById(
 					'day-marker-colors-container',
 				);
 				if (!container) return;
-
-				const dateSet = new Set([
-					...orders.map((o) => o.date).filter(Boolean),
-					...Object.keys(dayMarkerColors).filter(Boolean),
-				]);
-				const sortedDates = Array.from(dateSet).sort();
-
-				if (sortedDates.length === 0) {
-					container.innerHTML = `<div class="col-span-full text-xs text-stone-400 italic py-3">Nog geen afhaaldata met pakbonnen gevonden. Voeg een bestelling toe of kies hierboven een datum.</div>`;
+				const isoDate = document.getElementById('search-date')?.value || '';
+				if (!isoDate) {
+					container.innerHTML = `<span class="text-xs text-stone-400 italic">Kies eerst een afhaaldatum hierboven om een fluokleur te kiezen.</span>`;
 					return;
 				}
+				const count = orders.filter((o) => o.date === isoDate).length;
+				const selectedId = dayMarkerColors[isoDate] || '';
+				const activeColor = getMarkerForDate(isoDate);
+				const previewStyle = activeColor
+					? `background-color:${activeColor.hex}; color:${activeColor.text}; border-color:${activeColor.border};`
+					: `background-color:#1c1917; color:#fbbf24; border-color:#1c1917;`;
+				const swatches = FLUO_PALETTE.map((c) => {
+					const isSel = selectedId === c.id;
+					return `<button type="button" title="${c.label}" aria-label="${c.label}" aria-pressed="${isSel}" onclick="setMarkerForSelectedDate('${c.id}')" class="w-7 h-7 rounded-full border-2 shrink-0 flex items-center justify-center text-[11px] font-extrabold ${isSel ? 'ring-2 ring-stone-900 ring-offset-2' : ''}" style="background-color:${c.hex}; border-color:${c.border}; color:${c.text};">${isSel ? '✓' : ''}</button>`;
+				}).join('');
+				container.innerHTML = `
+					<span class="inline-block px-2.5 py-1 rounded font-mono font-extrabold text-xs border" style="${previewStyle}">A1 • ${activeColor ? activeColor.label : 'Standaard'}</span>
+					<span class="text-[11px] text-stone-500">${formatDisplayDate(isoDate)} • ${count} pakbon${count === 1 ? '' : 'nen'}</span>
+					${swatches}
+					<button type="button" onclick="setMarkerForSelectedDate('')" class="px-2.5 py-1.5 rounded-lg border border-stone-300 bg-white text-xs font-semibold text-stone-600 hover:bg-stone-100 ${!selectedId ? 'ring-2 ring-stone-900 ring-offset-1' : ''}">Geen kleur</button>
+				`;
+			}
 
-				container.innerHTML = sortedDates
-					.map((isoDate) => {
-						const count = orders.filter(
-							(o) => o.date === isoDate,
-						).length;
-						const selectedId = dayMarkerColors[isoDate] || '';
-						const activeColor = getMarkerForDate(isoDate);
-
-						const optionsHtml = [
-							`<option value="">Geen fluokleur</option>`,
-							...FLUO_PALETTE.map(
-								(c) =>
-									`<option value="${c.id}" ${selectedId === c.id ? 'selected' : ''}>${c.label}</option>`,
-							),
-						].join('');
-
-						const previewStyle = activeColor
-							? `background-color:${activeColor.hex}; color:${activeColor.text}; border-color:${activeColor.border};`
-							: `background-color:#1c1917; color:#fbbf24; border-color:#1c1917;`;
-
-						return `
-          <div class="rounded-xl border border-stone-200 p-3 flex items-center justify-between gap-3 bg-stone-50/60">
-            <div class="min-w-0">
-              <div class="text-xs font-extrabold text-stone-900">${formatDisplayDate(isoDate)}</div>
-              <div class="text-[11px] text-stone-500">${count} pakbon${count === 1 ? '' : 'nen'}</div>
-              <span class="inline-block mt-1.5 px-2.5 py-1 rounded font-mono font-extrabold text-xs border" style="${previewStyle}">
-                A1 • ${activeColor ? activeColor.label : 'Standaard'}
-              </span>
-            </div>
-            <select onchange="setMarkerForDate('${isoDate}', this.value)" class="rounded-xl border border-stone-300 bg-white px-2.5 py-2 text-xs font-bold shrink-0">
-              ${optionsHtml}
-            </select>
-          </div>
-        `;
-					})
-					.join('');
+			function setMarkerForSelectedDate(colorId) {
+				const isoDate = document.getElementById('search-date')?.value || '';
+				if (!isoDate) {
+					showToast('Kies eerst een afhaaldatum.');
+					return;
+				}
+				setMarkerForDate(isoDate, colorId);
 			}
 			const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
 			const STORAGE_DRIVE_SESSION_KEY = 'cheese_rebel_drive_session_v1';
@@ -1490,9 +1554,9 @@
 
 			let orders = [];
 			let products = [];
+			let plateList = [];
 			let draftItems = [];
 			let isPaid = true;
-			let checkedProdLines = {};
 			let toastTimer = null;
 			let cloudConfig = { ...HARDCODED_CLOUD_CONFIG };
 			let driveAccessToken = null;
@@ -1500,47 +1564,25 @@
 			let isSyncing = false;
 
 			function initApp() {
-				try {
-					const savedOrders =
-						localStorage.getItem(STORAGE_ORDERS_KEY);
-					orders = savedOrders ? JSON.parse(savedOrders) : [];
-				} catch (e) {
-					orders = [];
+				orders = loadJson(STORAGE_ORDERS_KEY, []);
+
+				products = loadJson(STORAGE_PRODUCTS_KEY, [...DEFAULT_PRODUCTS]);
+				const savedPlates = loadJson(STORAGE_PLATES_KEY, null);
+				plateList = Array.isArray(savedPlates)
+					? savedPlates.map(plateNormalizePlate)
+					: JSON.parse(JSON.stringify(PLATE_DEFAULT_PLATES));
+				productDefaults = loadJson(STORAGE_PRODUCT_DEFAULTS_KEY, {});
+				if (
+					productDefaults === null ||
+					typeof productDefaults !== 'object'
+				) {
+					productDefaults = {};
 				}
 
-				try {
-					const savedProducts =
-						localStorage.getItem(STORAGE_PRODUCTS_KEY);
-					products = savedProducts
-						? JSON.parse(savedProducts)
-						: [...DEFAULT_PRODUCTS];
-					try {
-						const savedDefaults = localStorage.getItem(
-							STORAGE_PRODUCT_DEFAULTS_KEY,
-						);
-						const parsedDefaults = savedDefaults
-							? JSON.parse(savedDefaults)
-							: {};
-						productDefaults =
-							parsedDefaults && typeof parsedDefaults === 'object'
-								? parsedDefaults
-								: {};
-					} catch (e) {
-						productDefaults = {};
-					}
-				} catch (e) {
-					products = [...DEFAULT_PRODUCTS];
+				const savedCfg = loadJson(STORAGE_CLOUD_CFG_KEY, null);
+				if (savedCfg) {
+					cloudConfig = { ...cloudConfig, ...savedCfg };
 				}
-
-				try {
-					const savedCfg = localStorage.getItem(
-						STORAGE_CLOUD_CFG_KEY,
-					);
-					if (savedCfg) {
-						const parsed = JSON.parse(savedCfg);
-						cloudConfig = { ...cloudConfig, ...parsed };
-					}
-				} catch (e) {}
 
 				document.getElementById('cloud-mode-input').value =
 					cloudConfig.mode || 'google_drive';
@@ -1650,19 +1692,25 @@
 				}
 			}
 
+			function openCloudModal() {
+					document.getElementById('cloud-modal').classList.remove('hidden');
+					toggleCloudModeFields();
+				}
+
+			function closeCloudModal() {
+					document.getElementById('cloud-modal').classList.add('hidden');
+				}
+
+			document.addEventListener('keydown', (e) => {
+				if (e.key === 'Escape') closeCloudModal();
+			});
+
 			function handleHeaderSyncClick() {
-				if (!cloudConfig.urlOrClientId) {
-					switchTab('beheer');
-					return;
-				}
-				if (
-					cloudConfig.mode === 'google_drive' &&
-					(!driveAccessToken || Date.now() >= driveTokenExpiry)
-				) {
-					requestGoogleDriveTokenAndSync(true);
-					return;
-				}
-				syncFromCloud(true);
+				// The header pill always opens the Cloud & Backup popup.
+				// Syncing itself is a button inside the popup ("Nu ophalen"
+				// / "Alles nu schrijven"), so tapping the pill never jumps
+				// straight to the Google login screen anymore.
+				openCloudModal();
 			}
 
 			function getConfiguredSessionMinutes() {
@@ -1980,7 +2028,7 @@
 
 			async function syncFromCloud(showFeedback = false) {
 				if (!cloudConfig.urlOrClientId) {
-					switchTab('beheer');
+					openCloudModal();
 					return;
 				}
 				if (isSyncing) return;
@@ -1989,8 +2037,7 @@
 
 				try {
 					if (cloudConfig.mode === 'google_drive') {
-						const token = await ensureDriveToken();
-						const fileId = await findOrCreateDriveFile(token);
+						const { token, fileId } = await getDriveFile();
 						const payload = await readDriveFileContent(
 							token,
 							fileId,
@@ -2015,6 +2062,9 @@
 							dayMarkerColors = payload.dayMarkerColors;
 							saveDayMarkerColorsLocal();
 						}
+						if (Array.isArray(payload.plates)) {
+							plateList = payload.plates.map(plateNormalizePlate);
+						}
 						persistLocal();
 						renderProductButtons();
 						renderCatalogList();
@@ -2030,10 +2080,7 @@
 						if (Array.isArray(data.orders)) orders = data.orders;
 						persistLocal();
 					} else {
-						const headers = { 'Content-Type': 'application/json' };
-						if (cloudConfig.token)
-							headers['Authorization'] =
-								`Bearer ${cloudConfig.token}`;
+						const headers = jsonAuthHeaders();
 						const res = await fetch(
 							`${cloudConfig.urlOrClientId}/orders`,
 							{ headers },
@@ -2050,30 +2097,9 @@
 					}
 
 					onBookContextChange();
-					if (
-						!document
-							.getElementById('tab-zoeken')
-							.classList.contains('hidden')
-					)
-						renderOrdersList();
-					if (
-						!document
-							.getElementById('tab-productie')
-							.classList.contains('hidden')
-					)
-						renderProduction();
-					if (
-						!document
-							.getElementById('tab-statistieken')
-							.classList.contains('hidden')
-					)
-						renderStatistics();
+					refreshVisibleTabs();
 
-					const timeStr = new Date().toLocaleTimeString('nl-BE', {
-						hour: '2-digit',
-						minute: '2-digit',
-						second: '2-digit',
-					});
+					const timeStr = nowTimeStr();
 					setSyncVisual('ok', `Online gesynchroniseerd (${timeStr})`);
 					if (showFeedback)
 						showToast(
@@ -2093,20 +2119,20 @@
 				if (!cloudConfig.urlOrClientId) {
 					if (showFeedback)
 						showToast(
-							'Stel eerst een cloud-methode in onder tabblad 4.',
+							'Stel eerst een cloud-methode in via de sync-knop bovenaan.',
 						);
 					return;
 				}
 				setSyncVisual('syncing', 'Naar cloud schrijven...');
 				try {
 					if (cloudConfig.mode === 'google_drive') {
-						const token = await ensureDriveToken();
-						const fileId = await findOrCreateDriveFile(token);
+						const { token, fileId } = await getDriveFile();
 						await writeDriveFileContent(token, fileId, {
 							orders,
 							products,
 							productDefaults,
 							dayMarkerColors,
+							plates: plateList,
 							updatedAt: new Date().toISOString(),
 						});
 					} else if (cloudConfig.mode === 'apps_script') {
@@ -2122,10 +2148,7 @@
 							}),
 						});
 					} else {
-						const headers = { 'Content-Type': 'application/json' };
-						if (cloudConfig.token)
-							headers['Authorization'] =
-								`Bearer ${cloudConfig.token}`;
+						const headers = jsonAuthHeaders();
 						for (const ord of orders) {
 							await fetch(
 								`${cloudConfig.urlOrClientId}/orders/upsert`,
@@ -2139,11 +2162,7 @@
 							);
 						}
 					}
-					const timeStr = new Date().toLocaleTimeString('nl-BE', {
-						hour: '2-digit',
-						minute: '2-digit',
-						second: '2-digit',
-					});
+					const timeStr = nowTimeStr();
 					setSyncVisual('ok', `Online opgeslagen (${timeStr})`);
 					if (showFeedback)
 						showToast('Alle gegevens zijn online weggeschreven.');
@@ -2183,11 +2202,7 @@
 							},
 							body: JSON.stringify(body),
 						});
-						const timeStr = new Date().toLocaleTimeString('nl-BE', {
-							hour: '2-digit',
-							minute: '2-digit',
-							second: '2-digit',
-						});
+						const timeStr = nowTimeStr();
 						setSyncVisual('ok', `Online opgeslagen (${timeStr})`);
 					} catch (err) {
 						setSyncVisual('error', 'Cloud opslaan mislukt');
@@ -2195,10 +2210,7 @@
 				} else {
 					setSyncVisual('syncing', 'Opslaan in API...');
 					try {
-						const headers = { 'Content-Type': 'application/json' };
-						if (cloudConfig.token)
-							headers['Authorization'] =
-								`Bearer ${cloudConfig.token}`;
+						const headers = jsonAuthHeaders();
 						if (actionType === 'delete') {
 							await fetch(
 								`${cloudConfig.urlOrClientId}/orders/delete`,
@@ -2223,11 +2235,7 @@
 								},
 							);
 						}
-						const timeStr = new Date().toLocaleTimeString('nl-BE', {
-							hour: '2-digit',
-							minute: '2-digit',
-							second: '2-digit',
-						});
+						const timeStr = nowTimeStr();
 						setSyncVisual('ok', `Online opgeslagen (${timeStr})`);
 					} catch (err) {
 						setSyncVisual('error', 'API opslaan mislukt');
@@ -2247,6 +2255,10 @@
 				localStorage.setItem(
 					STORAGE_PRODUCT_DEFAULTS_KEY,
 					JSON.stringify(productDefaults),
+				);
+				localStorage.setItem(
+					STORAGE_PLATES_KEY,
+					JSON.stringify(plateList),
 				);
 				updateBadges();
 			}
@@ -2273,7 +2285,9 @@
 				activeBtn.classList.remove('text-stone-300');
 				activeBtn.classList.add('bg-amber-500', 'text-stone-950');
 
-				if (tabName === 'zoeken') {
+				if (tabName === 'invoeren') {
+					renderCatalogList();
+				} else if (tabName === 'zoeken') {
 					const curDate = document.getElementById('order-date').value;
 					if (
 						!document.getElementById('search-date').value &&
@@ -2282,27 +2296,22 @@
 						document.getElementById('search-date').value = curDate;
 					}
 					renderOrdersList();
-				} else if (tabName === 'productie') {
-					const curDate = document.getElementById('order-date').value;
-					if (curDate)
-						document.getElementById('prod-date').value = curDate;
-					renderProduction();
-				} else if (tabName === 'beheer') {
-					renderCatalogList();
 				} else if (tabName === 'statistieken') {
 					renderStatistics();
+				} else if (tabName === 'kaasplanken') {
+					plateRenderTab();
 				}
 			}
 
 			function formatDateDDMMYYYY(isoDate) {
 				if (!isoDate) return '';
-				const [y, m, d] = isoDate.split('-');
+				const [y, m, d] = splitIsoDate(isoDate);
 				return `${d}${m}${y}`;
 			}
 
 			function formatDisplayDate(isoDate) {
 				if (!isoDate) return '';
-				const [y, m, d] = isoDate.split('-');
+				const [y, m, d] = splitIsoDate(isoDate);
 				return `${d}/${m}/${y}`;
 			}
 
@@ -2311,11 +2320,7 @@
 			}
 
 			function onBookContextChange() {
-				const isoDate = document.getElementById('order-date').value;
-				const book = document.getElementById('order-book').value;
-				const page =
-					parseInt(document.getElementById('order-page').value, 10) ||
-					1;
+				const { isoDate, book, page } = readOrderContext();
 				const badgeEl = document.getElementById('live-order-id');
 				badgeEl.textContent = buildOrderId(isoDate, book, page);
 				const marker = getMarkerForDate(isoDate);
@@ -2332,6 +2337,7 @@
 				}
 				renderPageGrid();
 				checkPageConflict();
+				renderOrderDateBusyHint();
 			}
 
 			function onPageNumberInput() {
@@ -2344,11 +2350,7 @@
 			}
 
 			function renderPageGrid() {
-				const isoDate = document.getElementById('order-date').value;
-				const book = document.getElementById('order-book').value;
-				const currentPage =
-					parseInt(document.getElementById('order-page').value, 10) ||
-					1;
+				const { isoDate, book, page: currentPage } = readOrderContext();
 				const grid = document.getElementById('page-grid');
 				grid.innerHTML = '';
 
@@ -2381,12 +2383,155 @@
 				}
 			}
 
+			// Herhaal-klant: telefoonnummer normaliseren zoals de statistieken
+			// dat doen (+32 / 0032 -> 0, leestekens eruit), zodat
+			// "0475 12 34 56" en "+32 475 12 34 56" dezelfde klant zijn.
+			function normalizeCustomerPhone(raw) {
+				let d = String(raw || '').replace(/\D/g, '');
+				if (!d) return '';
+				if (d.startsWith('0032')) d = '0' + d.slice(4);
+				else if (d.startsWith('32') && d.length === 11) d = '0' + d.slice(2);
+				return d;
+			}
+
+			// Tap-to-contact: bel- en WhatsApp-links voor een telefoonnummer.
+			// Belgische nummers (0xxx) worden omgezet naar +32 voor tel: en 32xxx voor wa.me.
+			function phoneLinksHtml(phone, name, ref) {
+				const norm = normalizeCustomerPhone(phone);
+				if (!norm) return `<p class="text-xs text-stone-500">Geen telefoonnummer</p>`;
+				const intl = norm.startsWith('0') ? '32' + norm.slice(1) : norm;
+				const msg = encodeURIComponent(
+					`Hallo ${name || ''}, dit is The Cheese Rebel — even een berichtje over je eindejaarsbestelling${ref ? ' (' + ref + ')' : ''}.`
+				);
+				return `<p class="text-xs text-stone-500"><a href="tel:+${intl}" class="font-semibold text-stone-700 underline underline-offset-2">📞 ${escapeHtml(phone)}</a> <a href="https://wa.me/${intl}?text=${msg}" target="_blank" rel="noopener" class="ml-2 font-semibold text-emerald-700 underline underline-offset-2">💬 WhatsApp</a></p>`;
+			}
+
+			function findCustomerByPhone(normalized) {
+				if (!normalized) return null;
+				let best = null;
+				for (const o of orders) {
+					if (normalizeCustomerPhone(o.customerPhone) !== normalized) continue;
+					if (!o.customerName) continue;
+					if (
+						!best ||
+						(o.date || '') > (best.date || '') ||
+						((o.date || '') === (best.date || '') &&
+							(o.updatedAt || '') > (best.updatedAt || ''))
+					) best = o;
+				}
+				return best;
+			}
+
+			// Drukke dag — relatief, geen vast magisch getal: een afhaaldag telt
+			// als druk bij minstens BUSY_DAY_MIN_ORDERS bestellingen EN minstens
+			// BUSY_DAY_FACTOR keer het gemiddelde aantal bestellingen per
+			// afhaaldag (gemiddelde over dagen met minstens 1 bestelling).
+			// Eén helper voor alle tabs, zodat de definitie nooit uit elkaar loopt.
+			const BUSY_DAY_MIN_ORDERS = 100;
+			const BUSY_DAY_FACTOR = 1.5;
+			function getBusyDays() {
+				const perDay = {};
+				orders.forEach((o) => {
+					if (!o.date) return;
+					if (!perDay[o.date]) perDay[o.date] = { orders: 0, persons: 0 };
+					perDay[o.date].orders += 1;
+					(o.items || []).forEach((it) => {
+						if (
+							classifyProductForPersons(it.product) !== 'toestellen' &&
+							it.persons
+						) {
+							perDay[o.date].persons += Number(it.persons) || 0;
+						}
+					});
+				});
+				const days = Object.keys(perDay);
+				if (days.length === 0) return new Map();
+				const avgOrders =
+					days.reduce((sum, d) => sum + perDay[d].orders, 0) / days.length;
+				const busy = new Map();
+				days.forEach((d) => {
+					if (
+						perDay[d].orders >= BUSY_DAY_MIN_ORDERS &&
+						perDay[d].orders >= BUSY_DAY_FACTOR * avgOrders
+						) {
+						busy.set(d, perDay[d]);
+					}
+					});
+				return busy;
+			}
+
+			// Waarschuwing onder het datumveld in Tab 1 (aangeroepen vanuit
+			// onBookContextChange, dus bij elke datum-/boekje-/paginawijziging).
+			function renderOrderDateBusyHint() {
+				const el = document.getElementById('order-date-busy-hint');
+				if (!el) return;
+				const { isoDate } = readOrderContext();
+				const info = isoDate ? getBusyDays().get(isoDate) : undefined;
+				if (!info) {
+					el.classList.add('hidden');
+					el.textContent = '';
+					return;
+				}
+				el.textContent = `⚠️ Deze dag is al druk: ${info.orders} bestellingen / ${info.persons} personen — overweeg een andere afhaaldatum.`;
+				el.classList.remove('hidden');
+			}
+
+			// Waarschuwing onder het filter in Tab 2 (aangeroepen vanuit
+			// renderOrdersList, dus bij elke datumwijziging).
+			function renderSearchBusyWarning() {
+				const el = document.getElementById('search-busy-warning');
+				if (!el) return;
+				const isoDate =
+					document.getElementById('search-date')?.value || '';
+				const info = isoDate ? getBusyDays().get(isoDate) : undefined;
+				if (!info) {
+					el.classList.add('hidden');
+					el.textContent = '';
+					return;
+				}
+				el.textContent = `⚠️ Drukke dag: ${info.orders} bestellingen / ${info.persons} personen op ${formatDisplayDate(isoDate)}.`;
+				el.classList.remove('hidden');
+			}
+
+			// Typ je een telefoonnummer van een bekende klant, dan vult de naam
+			// zichzelf in (alleen als het naamveld nog leeg is). Staat er al een
+			// andere naam, dan wordt die nooit overschreven, je ziet dan enkel
+			// een melding met de naam uit de laatste bestelling van dit nummer.
+			function onCustomerPhoneInput() {
+				const phoneEl = document.getElementById('customer-phone');
+				const nameEl = document.getElementById('customer-name');
+				const hintEl = document.getElementById('customer-known-hint');
+				if (!phoneEl || !nameEl || !hintEl) return;
+				const normalized = normalizeCustomerPhone(phoneEl.value);
+				if (normalized.length < 9) {
+					hintEl.classList.add('hidden');
+					hintEl.textContent = '';
+					return;
+				}
+				const match = findCustomerByPhone(normalized);
+				if (!match) {
+					hintEl.classList.add('hidden');
+					hintEl.textContent = '';
+					return;
+				}
+				const knownName = match.customerName;
+				const lastDate = match.date
+					? ` (laatste bestelling ${formatDisplayDate(match.date)})`
+					: '';
+				if (!nameEl.value.trim()) {
+					nameEl.value = knownName;
+					hintEl.textContent = `✓ Bekende klant: ${knownName}${lastDate} — naam automatisch ingevuld.`;
+				} else if (nameEl.value.trim() === knownName) {
+					hintEl.textContent = `✓ Bekende klant: ${knownName}${lastDate}.`;
+				} else {
+					hintEl.textContent =
+						`Bekende klant op dit nummer: ${knownName}${lastDate} — naam niet overschreven.`;
+				}
+				hintEl.classList.remove('hidden');
+			}
+
 			function checkPageConflict() {
-				const isoDate = document.getElementById('order-date').value;
-				const book = document.getElementById('order-book').value;
-				const page =
-					parseInt(document.getElementById('order-page').value, 10) ||
-					1;
+				const { isoDate, book, page } = readOrderContext();
 				const existing = orders.find(
 					(o) =>
 						o.date === isoDate &&
@@ -2405,11 +2550,7 @@
 			}
 
 			function loadExistingIntoForm() {
-				const isoDate = document.getElementById('order-date').value;
-				const book = document.getElementById('order-book').value;
-				const page =
-					parseInt(document.getElementById('order-page').value, 10) ||
-					1;
+				const { isoDate, book, page } = readOrderContext();
 				const existing = orders.find(
 					(o) =>
 						o.date === isoDate &&
@@ -2425,6 +2566,7 @@
 				setPaidStatus(Boolean(existing.paid));
 				draftItems = JSON.parse(JSON.stringify(existing.items || []));
 				renderDraftItems();
+				onCustomerPhoneInput();
 				showToast(
 					`Bestelling ${existing.book}${existing.page} geladen.`,
 				);
@@ -2447,19 +2589,6 @@
 				}
 			}
 
-			function needsPersonsDefault(productName) {
-				const lower = String(productName || '').toLowerCase();
-				if (lower.includes('fonduestel')) return false;
-				return (
-					lower.includes('plank') ||
-					lower.includes('schotel') ||
-					lower.includes('kaasmeester') ||
-					lower.includes('no trouble') ||
-					lower.includes('lactosevrij') ||
-					lower.includes('fondue') ||
-					lower.includes('p.p.')
-				);
-			}
 
 			function renderProductButtons() {
 				const query = document
@@ -2489,7 +2618,7 @@
 			}
 
 			function getDefaultDepositNote(productName, qty = 1) {
-				const lower = String(productName || '').toLowerCase();
+				const lower = lowerName(productName);
 				const count = Math.max(1, Number(qty) || 1);
 				const cashSuffix = '— CASH te betalen bij afhaling';
 				if (lower.includes('raclette toestel')) {
@@ -2508,14 +2637,10 @@
 			}
 
 			function inferLegacyDefaultPersons(productName) {
-				const lower = String(productName || '').toLowerCase();
+				const lower = lowerName(productName);
 				if (lower.includes('fonduestel')) return '';
 				const matchesLegacy =
-					lower.includes('plank') ||
-					lower.includes('schotel') ||
-					lower.includes('kaasmeester') ||
-					lower.includes('no trouble') ||
-					lower.includes('lactosevrij') ||
+					includesAny(lower, PERSONS_KEYWORDS) ||
 					lower.includes('fondue') ||
 					lower.includes('p.p.');
 				return matchesLegacy ? 2 : '';
@@ -2671,6 +2796,8 @@
 			function resetFormKeepBook() {
 				document.getElementById('customer-name').value = '';
 				document.getElementById('customer-phone').value = '';
+				const _hint = document.getElementById('customer-known-hint');
+				if (_hint) { _hint.classList.add('hidden'); _hint.textContent = ''; }
 				draftItems = [];
 				setPaidStatus(true);
 				renderDraftItems();
@@ -2678,11 +2805,7 @@
 			}
 
 			async function saveCurrentOrder() {
-				const isoDate = document.getElementById('order-date').value;
-				const book = document.getElementById('order-book').value;
-				const page =
-					parseInt(document.getElementById('order-page').value, 10) ||
-					1;
+				const { isoDate, book, page } = readOrderContext();
 				const customerName = document
 					.getElementById('customer-name')
 					.value.trim();
@@ -2773,6 +2896,8 @@
 			}
 
 			function renderOrdersList() {
+				renderDayMarkerColorsUI();
+				renderSearchBusyWarning();
 				const list = getFilteredOrders();
 				const container = document.getElementById(
 					'orders-list-container',
@@ -2813,7 +2938,7 @@
 				})()}
                 <span class="text-xs text-stone-500 ml-1.5 font-medium">${formatDisplayDate(o.date)}</span>
                 <h4 class="font-bold text-stone-900 text-sm mt-1">${escapeHtml(o.customerName)}</h4>
-                <p class="text-xs text-stone-500">${escapeHtml(o.customerPhone || 'Geen telefoonnummer')}</p>
+                ${phoneLinksHtml(o.customerPhone, o.customerName, o.book + o.page)}
               </div>
               <button type="button" onclick="toggleOrderPaid('${o.id}')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold ${o.paid ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-rose-100 text-rose-800 border border-rose-300'}">
                 ${o.paid ? 'BETAALD' : 'TE BETALEN'}
@@ -2865,6 +2990,11 @@
 				showToast(`Bestelling ${ord.book}${ord.page} geopend.`);
 			}
 
+			// Laatst verwijderde bestelling, voor de Herstellen-actie in de toast.
+			// Alleen de meest recente verwijdering is herstelbaar: een tweede
+			// verwijdering vervangt wat hier staat.
+			let lastDeletedOrder = null;
+
 			async function deleteOrderById(id) {
 				if (
 					!confirm(
@@ -2872,112 +3002,41 @@
 					)
 				)
 					return;
+				const deleted = orders.find((o) => o.id === id);
+				if (!deleted) return;
+				lastDeletedOrder = JSON.parse(JSON.stringify(deleted));
 				orders = orders.filter((o) => o.id !== id);
 				renderOrdersList();
 				onBookContextChange();
-				showToast('Bestelling verwijderd.');
+				showToast(
+					`Bestelling ${deleted.book}${deleted.page} verwijderd.`,
+					[
+						{
+							label: '↩️ Herstellen',
+							onClick: () => restoreLastDeletedOrder(),
+						},
+					],
+					10000,
+				);
 				await persistOrderChange('delete', id);
 			}
 
-			function renderProduction() {
-				const isoDate = document.getElementById('prod-date').value;
-				const dayOrders = sortOrdersByBookAndPage(
-					orders.filter((o) => o.date === isoDate),
-				);
-				document.getElementById('prod-summary-badge').textContent =
-					`${dayOrders.length} bestelling${dayOrders.length === 1 ? '' : 'en'} op ${formatDisplayDate(isoDate)}`;
-
-				const alphaContainer =
-					document.getElementById('prod-alpha-list');
-				const totalsContainer =
-					document.getElementById('prod-totals-list');
-
-				if (dayOrders.length === 0) {
-					alphaContainer.innerHTML = `<p class="text-sm text-stone-400 py-6 text-center">Geen bestellingen voor deze datum.</p>`;
-					totalsContainer.innerHTML = `<p class="text-sm text-stone-400 py-6 text-center">Geen totalen beschikbaar.</p>`;
+			async function restoreLastDeletedOrder() {
+				const ord = lastDeletedOrder;
+				if (!ord) return;
+				lastDeletedOrder = null;
+				if (orders.some((o) => o.id === ord.id)) {
+					showToast(
+						'Deze pagina is intussen opnieuw bezet — de bestelling is niet hersteld.',
+					);
 					return;
 				}
-
-				const flatLines = [];
-				dayOrders.forEach((o) => {
-					(o.items || []).forEach((it, idx) => {
-						flatLines.push({
-							key: `${o.id}_${idx}`,
-							product: it.product,
-							qty: Number(it.qty) || 1,
-							persons: it.persons ? Number(it.persons) : null,
-							note: it.note || '',
-							bookPage: `${o.book}${o.page}`,
-							customerName: o.customerName,
-						});
-					});
-				});
-
-				flatLines.sort((a, b) =>
-					a.product.localeCompare(b.product, 'nl'),
-				);
-
-				alphaContainer.innerHTML = '';
-				flatLines.forEach((line) => {
-					const isDone = Boolean(checkedProdLines[line.key]);
-					const row = document.createElement('label');
-					row.className = `py-2.5 px-2 flex items-center justify-between gap-3 cursor-pointer hover:bg-stone-50 rounded-lg ${isDone ? 'opacity-45 line-through' : ''}`;
-					row.innerHTML = `
-          <div class="flex items-center gap-3">
-            <input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleProdLine('${line.key}')" class="w-4 h-4 rounded accent-amber-600" />
-            <div>
-              <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-950 font-extrabold text-xs">${line.qty}x</span>
-              ${line.persons ? `<span class="ml-1 px-2 py-0.5 rounded bg-stone-800 text-white font-bold text-xs">${line.persons}p</span>` : ''}
-              <span class="ml-1.5 font-bold text-sm text-stone-900">${escapeHtml(line.product)}</span>
-              ${line.note ? `<span class="block text-xs text-rose-700 font-medium mt-0.5">Opmerking: ${escapeHtml(line.note)}</span>` : ''}
-            </div>
-          </div>
-          <div class="text-right shrink-0">
-            <span class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-stone-200 text-stone-800">${line.bookPage}</span>
-            <span class="block text-[11px] text-stone-500">${escapeHtml(line.customerName)}</span>
-          </div>
-        `;
-					alphaContainer.appendChild(row);
-				});
-
-				const totalsMap = {};
-				flatLines.forEach((line) => {
-					if (!totalsMap[line.product])
-						totalsMap[line.product] = {
-							qty: 0,
-							persons: 0,
-							hasPersons: false,
-						};
-					totalsMap[line.product].qty += line.qty;
-					if (line.persons) {
-						totalsMap[line.product].persons += line.persons;
-						totalsMap[line.product].hasPersons = true;
-					}
-				});
-
-				const sortedProducts = Object.keys(totalsMap).sort((a, b) =>
-					a.localeCompare(b, 'nl'),
-				);
-				totalsContainer.innerHTML = '';
-				sortedProducts.forEach((prod) => {
-					const info = totalsMap[prod];
-					const row = document.createElement('div');
-					row.className =
-						'py-2.5 px-2 flex items-center justify-between gap-2';
-					row.innerHTML = `
-          <span class="text-sm font-medium text-stone-800">${escapeHtml(prod)}</span>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <span class="px-2.5 py-0.5 rounded-lg bg-amber-500 text-stone-950 font-extrabold text-xs">${info.qty}x</span>
-            ${info.hasPersons ? `<span class="px-2.5 py-0.5 rounded-lg bg-stone-800 text-white font-bold text-xs">${info.persons} pers.</span>` : ''}
-          </div>
-        `;
-					totalsContainer.appendChild(row);
-				});
-			}
-
-			function toggleProdLine(key) {
-				checkedProdLines[key] = !checkedProdLines[key];
-				renderProduction();
+				orders.push(ord);
+				renderOrdersList();
+				onBookContextChange();
+				refreshVisibleTabs();
+				showToast(`Bestelling ${ord.book}${ord.page} hersteld.`);
+				await persistOrderChange('upsert', ord);
 			}
 
 			function buildPdfItemLines(doc, it, itemAreaWidth) {
@@ -3002,8 +3061,7 @@
 				if (it.note && String(it.note).trim() !== '') {
 					doc.setFont('helvetica', 'italic');
 					doc.setFontSize(8.2);
-					if (typeof doc.setCharSpace === 'function')
-						doc.setCharSpace(0);
+					resetCharSpace(doc);
 					const noteIndent = prefixWidth + 3.5;
 					const noteAvailWidth = Math.max(
 						18,
@@ -3025,7 +3083,7 @@
 
 			function formatShortDayMonth(isoDate) {
 				if (!isoDate) return '';
-				const parts = String(isoDate).split('-');
+				const parts = splitIsoDate(isoDate);
 				if (parts.length !== 3) return '';
 				return `${parts[2]}/${parts[1]}`;
 			}
@@ -3125,7 +3183,7 @@
 
 				doc.setFont('helvetica', 'bold');
 				doc.setFontSize(9.5);
-				if (typeof doc.setCharSpace === 'function') doc.setCharSpace(0);
+				resetCharSpace(doc);
 				doc.setTextColor(
 					badgeTextRgb[0],
 					badgeTextRgb[1],
@@ -3137,7 +3195,7 @@
 
 				doc.setFont('helvetica', 'bold');
 				doc.setFontSize(13.2);
-				if (typeof doc.setCharSpace === 'function') doc.setCharSpace(0);
+				resetCharSpace(doc);
 				doc.setTextColor(
 					badgeNumRgb[0],
 					badgeNumRgb[1],
@@ -3167,7 +3225,7 @@
 				// Telefoonnummer onder de naam
 				doc.setFont('helvetica', 'normal');
 				doc.setFontSize(8.2);
-				if (typeof doc.setCharSpace === 'function') doc.setCharSpace(0);
+				resetCharSpace(doc);
 				doc.setTextColor(80);
 				const phoneMaxWidth = Math.max(
 					18,
@@ -3183,7 +3241,7 @@
 				const statusText = ord.paid ? 'BETAALD' : 'TE BETALEN';
 				doc.setFont('helvetica', 'bold');
 				doc.setFontSize(7.8);
-				if (typeof doc.setCharSpace === 'function') doc.setCharSpace(0);
+				resetCharSpace(doc);
 				if (ord.paid) {
 					doc.setTextColor(16, 120, 65);
 				} else {
@@ -3222,8 +3280,7 @@
 					if (built.noteLines.length > 0) {
 						doc.setFont('helvetica', 'italic');
 						doc.setFontSize(8.2);
-						if (typeof doc.setCharSpace === 'function')
-							doc.setCharSpace(0);
+						resetCharSpace(doc);
 						doc.setTextColor(185, 28, 28); // opvallende dieprode kleur voor opmerkingen
 						const noteX = textX + 3.5;
 						built.noteLines.forEach((nLine, nIdx) => {
@@ -3244,9 +3301,7 @@
 					return;
 				}
 
-				const dayOrders = sortOrdersByBookAndPage(
-					orders.filter((o) => o.date === isoDate),
-				);
+				const dayOrders = getDayOrders(isoDate);
 				if (dayOrders.length === 0) {
 					showToast(
 						`Geen bestellingen op ${formatDisplayDate(isoDate)}.`,
@@ -3254,13 +3309,11 @@
 					return;
 				}
 
-				if (!window.jspdf || !window.jspdf.jsPDF) {
+				const doc = createPdfDoc();
+				if (!doc) {
 					printOrdersForDate(isoDate);
 					return;
 				}
-
-				const { jsPDF } = window.jspdf;
-				const doc = new jsPDF({ unit: 'mm', format: 'a4' });
 				const pageWidth = doc.internal.pageSize.getWidth();
 				const pageHeight = doc.internal.pageSize.getHeight();
 				const margin = 12;
@@ -3329,51 +3382,13 @@
 				}
 
 				const fileName = `The_Cheese_Rebel_Bestellingen_${formatDateDDMMYYYY(isoDate)}_2col.pdf`;
-				const blob = doc.output('blob');
-				const blobUrl = URL.createObjectURL(blob);
 
-				const a = document.createElement('a');
-				a.href = blobUrl;
-				a.download = fileName;
-				document.body.appendChild(a);
-				a.click();
-				document.body.removeChild(a);
-
-				showToast(
-					`2-koloms PDF klaar (${dayOrders.length} bestellingen):`,
-					[
-						{
-							label: 'Open PDF',
-							onClick: () => window.open(blobUrl, '_blank'),
-						},
-						{
-							label: 'Download .pdf',
-							onClick: () => {
-								const l = document.createElement('a');
-								l.href = blobUrl;
-								l.download = fileName;
-								l.click();
-							},
-						},
-					],
-					12000,
-				);
+				downloadPdfBlob(doc, fileName, `2-koloms PDF klaar (${dayOrders.length} bestellingen):`);
 			}
 
-			function printFilteredOrders() {
-				const list = getFilteredOrders();
-				if (list.length === 0) {
-					showToast('Geen bestellingen om te printen.');
-					return;
-				}
-				renderPrintCards(list, 'Bestellingen Overzicht');
-				window.print();
-			}
 
 			function printOrdersForDate(isoDate) {
-				const list = sortOrdersByBookAndPage(
-					orders.filter((o) => o.date === isoDate),
-				);
+				const list = getDayOrders(isoDate);
 				renderPrintCards(
 					list,
 					`Bestellingen ${formatDisplayDate(isoDate)}`,
@@ -3422,22 +3437,15 @@
 				return dateStr || bookPage;
 			}
 
-			function escapeCsvCell(val) {
-				const str =
-					val === null || val === undefined ? '' : String(val);
-				return `"${str.replace(/"/g, '""')}"`;
-			}
 
 			function downloadProductionListPDF() {
-				const isoDate = document.getElementById('prod-date').value;
+				const isoDate = document.getElementById('search-date').value;
 				if (!isoDate) {
 					showToast('Selecteer eerst een afhaaldatum.');
 					return;
 				}
 
-				const dayOrders = sortOrdersByBookAndPage(
-					orders.filter((o) => o.date === isoDate),
-				);
+				const dayOrders = getDayOrders(isoDate);
 				const flatLines = [];
 
 				dayOrders.forEach((o) => {
@@ -3475,7 +3483,8 @@
 					return;
 				}
 
-				if (!window.jspdf || !window.jspdf.jsPDF) {
+				const doc = createPdfDoc();
+				if (!doc) {
 					showToast('jsPDF kon niet worden geladen.');
 					return;
 				}
@@ -3561,8 +3570,7 @@
 					0,
 				);
 
-				const { jsPDF } = window.jspdf;
-				const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+
 				const pageWidth = doc.internal.pageSize.getWidth();
 				const pageHeight = doc.internal.pageSize.getHeight();
 				const marginX = 9;
@@ -3870,35 +3878,8 @@
 				});
 
 				const fileName = `Productielijst_${formatDateDDMMYYYY(isoDate)}.pdf`;
-				const blob = doc.output('blob');
-				const blobUrl = URL.createObjectURL(blob);
 
-				const a = document.createElement('a');
-				a.href = blobUrl;
-				a.download = fileName;
-				document.body.appendChild(a);
-				a.click();
-				document.body.removeChild(a);
-
-				showToast(
-					`Productielijst PDF klaar (${groups.length} producten, ${flatLines.length} regels):`,
-					[
-						{
-							label: 'Open PDF',
-							onClick: () => window.open(blobUrl, '_blank'),
-						},
-						{
-							label: 'Download .pdf',
-							onClick: () => {
-								const l = document.createElement('a');
-								l.href = blobUrl;
-								l.download = fileName;
-								l.click();
-							},
-						},
-					],
-					12000,
-				);
+				downloadPdfBlob(doc, fileName, `Productielijst PDF klaar (${groups.length} producten, ${flatLines.length} regels):`);
 			}
 
 			function renderCatalogList() {
@@ -4109,6 +4090,7 @@
 					products,
 					productDefaults,
 					dayMarkerColors,
+					plates: plateList,
 				};
 				const blob = new Blob([JSON.stringify(payload, null, 2)], {
 					type: 'application/json',
@@ -4131,6 +4113,8 @@
 						if (Array.isArray(data.orders)) orders = data.orders;
 						if (Array.isArray(data.products))
 							products = data.products;
+						if (Array.isArray(data.plates))
+							plateList = data.plates.map(plateNormalizePlate);
 						if (
 							data.productDefaults &&
 							typeof data.productDefaults === 'object'
@@ -4149,6 +4133,7 @@
 						onBookContextChange();
 						renderProductButtons();
 						renderCatalogList();
+						plateRenderTab();
 						showToast(
 							`Backup hersteld: ${orders.length} bestellingen geladen.`,
 						);
@@ -4195,10 +4180,9 @@
 			}
 
 			let ordersPerDayChartInstance = null;
-			let productsCountChartInstance = null;
 
 			function classifyProductForPersons(productName) {
-				const lower = String(productName || '').toLowerCase();
+				const lower = lowerName(productName);
 				if (
 					lower.includes('fonduestel') ||
 					lower.includes('raclette toestel')
@@ -4217,111 +4201,66 @@
 				if (lower.includes('fondue')) {
 					return 'fondue';
 				}
-				if (
-					lower.includes('plank') ||
-					lower.includes('schotel') ||
-					lower.includes('kaasmeester') ||
-					lower.includes('no trouble') ||
-					lower.includes('lactosevrij')
-				) {
+				if (includesAny(lower, PERSONS_KEYWORDS)) {
 					return 'kaasplanken';
 				}
 				return 'overige';
 			}
 
-			function populateStatsDateDropdown() {
-				const select = document.getElementById('stats-date-filter');
-				if (!select) return;
-				const prevVal = select.value;
-				const uniqueDates = Array.from(
-					new Set(orders.map((o) => o.date).filter(Boolean)),
-				).sort();
-				select.innerHTML =
-					'<option value="">Alle datums samen</option>';
-				uniqueDates.forEach((d) => {
-					const opt = document.createElement('option');
-					opt.value = d;
-					opt.textContent = formatDisplayDate(d);
-					select.appendChild(opt);
-				});
-				if (uniqueDates.includes(prevVal)) {
-					select.value = prevVal;
-				}
-			}
-
 			function renderStatistics() {
-				populateStatsDateDropdown();
-				const dateFilter =
-					document.getElementById('stats-date-filter')?.value || '';
-				const includeZeroCatalog = Boolean(
-					document.getElementById('stats-include-zero-catalog')
-						?.checked,
-				);
-
-				const filteredOrders = dateFilter
-					? orders.filter((o) => o.date === dateFilter)
-					: [...orders];
-
-				// Aggregate product stats
+				const fmt1 = (n) => n.toLocaleString('nl-BE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 				const productStats = {}; // product -> { qty, orderCount, persons }
 				const catStats = {
-					kaasplanken: {
-						label: 'Kaasplanken & Schotels',
-						persons: 0,
-						qty: 0,
-						lines: 0,
-					},
-					raclette: {
-						label: 'Raclette',
-						persons: 0,
-						qty: 0,
-						lines: 0,
-					},
-					fondue: {
-						label: 'Kaasfondue',
-						persons: 0,
-						qty: 0,
-						lines: 0,
-					},
-					overige: {
-						label: 'Overige (met personen)',
-						persons: 0,
-						qty: 0,
-						lines: 0,
-					},
+					kaasplanken: { label: 'Kaasplanken & Schotels', persons: 0, qty: 0, lines: 0 },
+					raclette: { label: 'Raclette', persons: 0, qty: 0, lines: 0 },
+					fondue: { label: 'Kaasfondue', persons: 0, qty: 0, lines: 0 },
+					overige: { label: 'Overige (met personen)', persons: 0, qty: 0, lines: 0 },
 				};
-
+				const deviceStats = {}; // product -> qty
+				const dayStats = {}; // isoDate -> { orders, persons, items }
+				const customers = new Set();
+				// Klanten tellen op telefoonnummer, niet op naam: dezelfde persoon
+				// kan onder een andere (voor)naam bestellen, en twee verschillende
+				// personen kunnen dezelfde naam hebben. Alleen als er geen
+				// telefoonnummer is ingevuld, valt de telling terug op de naam.
 				let totalItemsQty = 0;
 				let totalPersonsAll = 0;
 				let racletteGramsTotal = 0;
 
-				filteredOrders.forEach((ord) => {
+				orders.forEach((ord) => {
+					const phone = normalizeCustomerPhone(ord.customerPhone);
+					if (phone) {
+						customers.add('tel:' + phone);
+					} else {
+						const name = (ord.customerName || '').trim();
+						if (name) customers.add('naam:' + name.toLowerCase());
+					}
+					if (ord.date) {
+						if (!dayStats[ord.date]) dayStats[ord.date] = { orders: 0, persons: 0, items: 0 };
+						dayStats[ord.date].orders += 1;
+					}
 					const seenInThisOrder = new Set();
 					(ord.items || []).forEach((it) => {
 						const prodName = (it.product || '').trim();
 						if (!prodName) return;
-						const qty = Math.max(1, Number(it.qty) || 1);
+						const qty = Math.max(0, Number(it.qty) || 0);
 						const persons = it.persons ? Number(it.persons) : 0;
-
 						totalItemsQty += qty;
-						if (!productStats[prodName]) {
-							productStats[prodName] = {
-								qty: 0,
-								orderCount: 0,
-								persons: 0,
-							};
-						}
+						if (ord.date) dayStats[ord.date].items += qty;
+						if (!productStats[prodName]) productStats[prodName] = { qty: 0, orderCount: 0, persons: 0 };
 						productStats[prodName].qty += qty;
 						productStats[prodName].persons += persons;
 						if (!seenInThisOrder.has(prodName)) {
 							productStats[prodName].orderCount += 1;
 							seenInThisOrder.add(prodName);
 						}
-
 						const cat = classifyProductForPersons(prodName);
-						if (cat !== 'toestellen') {
+						if (cat === 'toestellen') {
+							deviceStats[prodName] = (deviceStats[prodName] || 0) + qty;
+						} else {
 							if (persons > 0) {
 								totalPersonsAll += persons;
+								if (ord.date) dayStats[ord.date].persons += persons;
 								if (catStats[cat]) {
 									catStats[cat].persons += persons;
 									catStats[cat].qty += qty;
@@ -4330,114 +4269,82 @@
 							}
 							if (cat === 'raclette' && persons > 0) {
 								const lower = prodName.toLowerCase();
-								const gramsPerPerson = lower.includes('250 gr')
-									? 250
-									: lower.includes('200 gr')
-										? 200
-										: 225;
+								const gramsPerPerson = lower.includes('250 gr') ? 250 : lower.includes('200 gr') ? 200 : 225;
 								racletteGramsTotal += persons * gramsPerPerson;
 							}
 						}
 					});
 				});
 
-				// Update top KPI cards
-				document.getElementById('stat-total-orders').textContent =
-					`${filteredOrders.length}`;
-				document.getElementById('stat-total-items-sub').textContent =
-					`${totalItemsQty} bestelde stuks over ${Object.keys(productStats).length} unieke producten`;
+				const totalOrders = orders.length;
+				const paidCount = orders.filter((o) => o.paid).length;
+				const paidPct = totalOrders > 0 ? Math.round((paidCount / totalOrders) * 100) : 0;
 
-				document.getElementById('stat-total-persons').textContent =
-					`${totalPersonsAll} pers.`;
-				document.getElementById(
-					'stat-persons-breakdown-sub',
-				).textContent =
-					`Planken: ${catStats.kaasplanken.persons}p • Raclette: ${catStats.raclette.persons}p • Fondue: ${catStats.fondue.persons}p` +
-					(catStats.overige.persons > 0
-						? ` • Overig: ${catStats.overige.persons}p`
-						: '');
+				// KPI cards
+				document.getElementById('stat-kpi-orders').textContent = `${totalOrders}`;
+				document.getElementById('stat-kpi-orders-sub').textContent = `${Object.keys(productStats).length} unieke producten besteld`;
+				document.getElementById('stat-kpi-customers').textContent = `${customers.size}`;
+				document.getElementById('stat-kpi-persons').textContent = `${totalPersonsAll} pers.`;
+				document.getElementById('stat-kpi-persons-sub').textContent = `Planken: ${catStats.kaasplanken.persons}p • Raclette: ${catStats.raclette.persons}p • Fondue: ${catStats.fondue.persons}p` + (catStats.overige.persons > 0 ? ` • Overig: ${catStats.overige.persons}p` : '');
+				document.getElementById('stat-kpi-items').textContent = `${totalItemsQty}`;
+				document.getElementById('stat-kpi-paid').textContent = `${paidCount} van ${totalOrders}`;
+				document.getElementById('stat-kpi-paid-bar').style.width = `${paidPct}%`;
+				document.getElementById('stat-kpi-paid-sub').textContent = `${paidPct}% betaald • ${totalOrders - paidCount} nog open`;
+				document.getElementById('stat-kpi-avg').textContent = totalOrders > 0 ? `${fmt1(totalPersonsAll / totalOrders)} pers.` : '0,0 pers.';
+				document.getElementById('stat-kpi-avg-sub').textContent = totalOrders > 0 ? `${fmt1(totalItemsQty / totalOrders)} stuks per bestelling` : '0,0 stuks per bestelling';
 
-				const orderedEntries = Object.entries(productStats).sort(
-					(a, b) => {
-						if (b[1].qty !== a[1].qty) return b[1].qty - a[1].qty;
-						return a[0].localeCompare(b[0], 'nl');
-					},
-				);
-
-				if (orderedEntries.length > 0) {
-					const maxQty = orderedEntries[0][1].qty;
-					const topProducts = orderedEntries.filter(
-						([, v]) => v.qty === maxQty,
-					);
-					const topNames = topProducts.map(([k]) => k).join(', ');
-					const topOrdersSum = topProducts.reduce(
-						(acc, [, v]) => acc + v.orderCount,
-						0,
-					);
-					document.getElementById('stat-most-product').textContent =
-						topNames;
-					document.getElementById(
-						'stat-most-product-sub',
-					).textContent =
-						topProducts.length > 1
-							? `Gedeelde 1e plaats: elk ${maxQty} stuks`
-							: `${maxQty}x besteld (in ${topOrdersSum} bestelling${topOrdersSum === 1 ? '' : 'en'})`;
-
-					const minQty =
-						orderedEntries[orderedEntries.length - 1][1].qty;
-					const bottomProducts = orderedEntries.filter(
-						([, v]) => v.qty === minQty,
-					);
-					const bottomNames =
-						bottomProducts.length <= 3
-							? bottomProducts.map(([k]) => k).join(', ')
-							: `${bottomProducts
-									.slice(0, 2)
-									.map(([k]) => k)
-									.join(
-										', ',
-									)} (+${bottomProducts.length - 2} andere)`;
-					const bottomOrdersSum = bottomProducts[0][1].orderCount;
-					document.getElementById('stat-least-product').textContent =
-						bottomNames;
-					document.getElementById(
-						'stat-least-product-sub',
-					).textContent =
-						bottomProducts.length > 1
-							? `${bottomProducts.length} producten met ${minQty} stuk${minQty === 1 ? '' : 's'}`
-							: `${minQty}x besteld (in ${bottomOrdersSum} bestelling${bottomOrdersSum === 1 ? '' : 'en'})`;
+				// Topdag + per-day table
+				const sortedDates = Object.keys(dayStats).sort();
+				const topDayEl = document.getElementById('stat-top-day');
+				if (sortedDates.length === 0) {
+					topDayEl.textContent = 'Nog geen bestellingen — geen topdag.';
 				} else {
-					document.getElementById('stat-most-product').textContent =
-						'Nog geen gegevens';
-					document.getElementById(
-						'stat-most-product-sub',
-					).textContent = 'Voer eerst bestellingen in';
-					document.getElementById('stat-least-product').textContent =
-						'Nog geen gegevens';
-					document.getElementById(
-						'stat-least-product-sub',
-					).textContent = 'Voer eerst bestellingen in';
+					const byOrders = [...sortedDates].sort((a, b) => dayStats[b].orders - dayStats[a].orders || a.localeCompare(b))[0];
+					const byPersons = [...sortedDates].sort((a, b) => dayStats[b].persons - dayStats[a].persons || a.localeCompare(b))[0];
+					let text = `🏆 Topdag: ${formatDisplayDate(byOrders)} — ${dayStats[byOrders].orders} bestellingen, ${dayStats[byOrders].persons} personen, ${dayStats[byOrders].items} stuks.`;
+					if (byPersons !== byOrders) {
+						text += ` Meeste personen op ${formatDisplayDate(byPersons)} (${dayStats[byPersons].persons} pers., ${dayStats[byPersons].orders} bestellingen).`;
+					}
+					topDayEl.textContent = text;
+				}
+				const busyDays = getBusyDays();
+				const dayTableEl = document.getElementById('stat-day-table');
+				dayTableEl.innerHTML = sortedDates.length === 0
+					? `<tr><td colspan="4" class="py-3 text-xs text-stone-400 italic text-center">Nog geen bestellingen.</td></tr>`
+					: sortedDates.map((d) => `<tr class="border-b ${busyDays.has(d) ? 'bg-amber-50 border-amber-200' : 'border-stone-100'}">
+							<td class="py-2 pr-3 font-semibold text-stone-900">${escapeHtml(formatDisplayDate(d))}${busyDays.has(d) ? ' <span class="ml-1 px-2 py-0.5 rounded-lg bg-amber-500 text-stone-950 text-[11px] font-extrabold">⚠️ Druk</span>' : ''}</td>
+							<td class="py-2 pr-3 text-right font-mono">${dayStats[d].orders}</td>
+							<td class="py-2 pr-3 text-right font-mono">${dayStats[d].persons}</td>
+							<td class="py-2 text-right font-mono">${dayStats[d].items}</td>
+						</tr>`).join('');
+
+				// Top 5 producten
+				const orderedEntries = Object.entries(productStats).sort((a, b) => {
+					if (b[1].qty !== a[1].qty) return b[1].qty - a[1].qty;
+					return a[0].localeCompare(b[0], 'nl');
+				});
+				const topEl = document.getElementById('stat-top-products');
+				if (orderedEntries.length === 0) {
+					topEl.innerHTML = `<p class="text-xs text-stone-400 italic">Nog geen producten besteld.</p>`;
+				} else {
+					const maxQty = orderedEntries[0][1].qty;
+					topEl.innerHTML = orderedEntries.slice(0, 5).map(([name, v], idx) => {
+						const pct = maxQty > 0 ? Math.round((v.qty / maxQty) * 100) : 0;
+						return `<div>
+							<div class="flex items-baseline justify-between gap-2 text-sm">
+								<span class="font-semibold text-stone-900 truncate"><span class="text-stone-400 font-bold mr-1">${idx + 1}.</span>${escapeHtml(name)}</span>
+								<span class="font-mono font-extrabold text-stone-900 shrink-0">${v.qty}x</span>
+							</div>
+							<div class="w-full bg-stone-100 rounded-full h-2 mt-1 overflow-hidden"><div class="bg-amber-500 h-2 rounded-full" style="width: ${pct}%"></div></div>
+							<p class="text-[11px] text-stone-500 mt-0.5">in ${v.orderCount} bestelling${v.orderCount === 1 ? '' : 'en'}${v.persons > 0 ? ` • ${v.persons} pers.` : ''}</p>
+						</div>`;
+					}).join('');
 				}
 
-				// Raclette weight badge
-				const racletteKg = (racletteGramsTotal / 1000).toLocaleString(
-					'nl-BE',
-					{ minimumFractionDigits: 1, maximumFractionDigits: 2 },
-				);
-				document.getElementById('stat-raclette-kg-badge').textContent =
-					`Geschatte raclettekaas p.p.: ${racletteKg} kg`;
-
-				// Category cards
-				const catContainer = document.getElementById(
-					'stat-category-cards',
-				);
+				// Category cards + raclette kg + devices
+				const catContainer = document.getElementById('stat-category-cards');
 				catContainer.innerHTML = '';
-				const catOrder = [
-					'kaasplanken',
-					'raclette',
-					'fondue',
-					'overige',
-				];
+				const catOrder = ['kaasplanken', 'raclette', 'fondue', 'overige'];
 				const catAccents = {
 					kaasplanken: 'bg-amber-50 border-amber-200 text-amber-950',
 					raclette: 'bg-orange-50 border-orange-200 text-orange-950',
@@ -4455,13 +4362,46 @@
         `;
 					catContainer.appendChild(card);
 				});
+				const racletteKg = (racletteGramsTotal / 1000).toLocaleString('nl-BE', { minimumFractionDigits: 1, maximumFractionDigits: 2 });
+				document.getElementById('stat-raclette-kg').textContent = `Geschatte raclettekaas: ${racletteKg} kg (200/250 g p.p., 225 g als er geen gewicht in de productnaam staat)`;
+				const deviceEntries = Object.entries(deviceStats).sort((a, b) => b[1] - a[1]);
+				document.getElementById('stat-devices').innerHTML = deviceEntries.length === 0
+					? `<span class="text-xs text-stone-400 italic">Geen raclette- of fonduetoestellen besteld.</span>`
+					: `<span class="text-xs font-bold uppercase tracking-wider text-stone-400">Toestellen</span><ul class="mt-1 space-y-1">${deviceEntries.map(([name, qty]) => `<li class="flex justify-between gap-2"><span>${escapeHtml(name)}</span><span class="font-mono font-bold shrink-0">${qty}x</span></li>`).join('')}</ul>`;
 
-				// Render Charts
+				// Nog niet besteld
+				const neverEl = document.getElementById('stat-never-ordered');
+				const orderedNames = new Set(Object.keys(productStats).map((n) => n.trim().toLowerCase()));
+				const never = (products || []).filter((p) => !orderedNames.has(String(p).trim().toLowerCase()));
+				neverEl.innerHTML = never.length === 0
+					? `<span class="text-emerald-700 font-semibold">✅ Alles uit de catalogus is al besteld.</span>`
+					: `<ul class="flex flex-wrap gap-1.5">${never.map((n) => `<li class="px-2.5 py-1 rounded-lg bg-stone-100 text-stone-600 text-xs font-medium">${escapeHtml(n)}</li>`).join('')}</ul>`;
+
+				// Nog te betalen
+				const unpaid = sortOrdersByBookAndPage(orders.filter((o) => !o.paid));
+				document.getElementById('stat-unpaid-count').textContent = unpaid.length === 0 ? 'Alles betaald' : `${unpaid.length} openstaand`;
+				const unpaidEl = document.getElementById('stat-unpaid-list');
+				if (unpaid.length === 0) {
+					unpaidEl.innerHTML = `<p class="text-sm text-emerald-700 font-semibold">Alles is betaald 🎉</p>`;
+				} else {
+					const shown = unpaid.slice(0, 30);
+					unpaidEl.innerHTML = shown.map((o) => {
+						let persons = 0;
+						let items = 0;
+						(o.items || []).forEach((it) => {
+							items += Math.max(0, Number(it.qty) || 0);
+							if (it.persons && classifyProductForPersons(it.product) !== 'toestellen') persons += Number(it.persons) || 0;
+						});
+						return `<div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-rose-50 border border-rose-100">
+							<span class="text-sm"><span class="font-mono font-bold text-stone-900">${escapeHtml(o.book || '')}${escapeHtml(String(o.page ?? ''))}</span> <span class="text-stone-500">• ${escapeHtml(formatDisplayDate(o.date))}</span> <span class="font-semibold text-stone-900">${escapeHtml(o.customerName || '—')}</span></span>
+							<span class="text-xs text-stone-500">${persons > 0 ? `${persons} pers. • ` : ''}${items} stuks</span>
+						</div>`;
+					}).join('') + (unpaid.length > 30 ? `<p class="text-xs text-stone-500 pt-1">+ ${unpaid.length - 30} meer onbetaalde bestellingen (zie tabblad 2).</p>` : '');
+				}
+
+				// Chart + bottom overview (global)
 				renderOrdersPerDayChart();
-				renderProductsCountChart(productStats, includeZeroCatalog);
-
-				// Render Product Person Breakdown
-				renderProductPersonBreakdownList(filteredOrders);
+				renderProductPersonBreakdownList(orders);
 			}
 
 			let lastProductPersonRows = [];
@@ -4546,7 +4486,8 @@
 			}
 
 			function downloadProductPersonBreakdownPDF() {
-				if (!window.jspdf || !window.jspdf.jsPDF) {
+				const doc = createPdfDoc();
+				if (!doc) {
 					showToast('jsPDF kon niet worden geladen.');
 					return;
 				}
@@ -4565,8 +4506,7 @@
 					? formatDisplayDate(dateFilter)
 					: 'Alle datums samen';
 
-				const { jsPDF } = window.jspdf;
-				const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+
 				const pageWidth = doc.internal.pageSize.getWidth();
 				const pageHeight = doc.internal.pageSize.getHeight();
 				const margin = 14;
@@ -4626,35 +4566,8 @@
 					? formatDateDDMMYYYY(dateFilter)
 					: 'alle_datums';
 				const fileName = `Overzicht_Producten_Personen_${fileSuffix}.pdf`;
-				const blob = doc.output('blob');
-				const blobUrl = URL.createObjectURL(blob);
 
-				const a = document.createElement('a');
-				a.href = blobUrl;
-				a.download = fileName;
-				document.body.appendChild(a);
-				a.click();
-				document.body.removeChild(a);
-
-				showToast(
-					`PDF klaar (${lastProductPersonRows.length} regels):`,
-					[
-						{
-							label: 'Open PDF',
-							onClick: () => window.open(blobUrl, '_blank'),
-						},
-						{
-							label: 'Download .pdf',
-							onClick: () => {
-								const l = document.createElement('a');
-								l.href = blobUrl;
-								l.download = fileName;
-								l.click();
-							},
-						},
-					],
-					12000,
-				);
+				downloadPdfBlob(doc, fileName, `PDF klaar (${lastProductPersonRows.length} regels):`);
 			}
 
 			function renderOrdersPerDayChart() {
@@ -4707,22 +4620,8 @@
 					data: {
 						labels,
 						datasets: [
-							{
-								label: 'Aantal bestellingen',
-								data: orderCounts,
-								backgroundColor: '#f59e0b',
-								borderColor: '#d97706',
-								borderWidth: 1,
-								borderRadius: 6,
-							},
-							{
-								label: 'Aantal voorziene personen',
-								data: personCounts,
-								backgroundColor: '#292524',
-								borderColor: '#1c1917',
-								borderWidth: 1,
-								borderRadius: 6,
-							},
+							barDataset('Aantal bestellingen', orderCounts, '#f59e0b', '#d97706', 6),
+							barDataset('Aantal voorziene personen', personCounts, '#292524', '#1c1917', 6),
 						],
 					},
 					options: {
@@ -4731,13 +4630,7 @@
 						plugins: {
 							legend: {
 								position: 'top',
-								labels: {
-									font: {
-										family: 'Inter',
-										size: 12,
-										weight: '600',
-									},
-								},
+								labels: chartLegendLabels(),
 							},
 							tooltip: {
 								callbacks: {
@@ -4762,7 +4655,7 @@
 								beginAtZero: true,
 								ticks: {
 									precision: 0,
-									font: { family: 'Inter', size: 11 },
+									font: chartAxisFont(),
 								},
 								grid: { color: '#f5f5f4' },
 							},
@@ -4781,137 +4674,905 @@
 				});
 			}
 
-			function renderProductsCountChart(
-				productStats,
-				includeZeroCatalog,
-			) {
-				const canvas = document.getElementById('chart-products-count');
-				const wrapper = document.getElementById(
-					'chart-products-wrapper',
-				);
-				if (!canvas || typeof Chart === 'undefined') return;
+			// ============================================================
+			// KAASPLANKEN (Tab 5) — ported from kaasplank_bestelcalculator
+			// All functions / IDs are prefixed with "plate" to avoid
+			// collisions with the main app. The tally is computed from
+			// the main app's `orders` array (all dates, no date filter):
+			// an order line counts when its product name matches a plate
+			// name (trimmed, case-insensitive) AND its persons value
+			// matches that plate's persons variant. item.qty is the
+			// number of platters of that variant.
+			// ============================================================
+			const PLATE_DEFAULT_PLATES = [
+				{
+					id: 'lactosevrij-4p',
+					name: 'LACTOSEVRIJ GENIETEN',
+					category: 'Kaasplank',
+					subtitle: '250 g per persoon',
+					persons: 4,
+					board: 'midden ronde plank',
+					garnish: 'mini-vijgen, dadels, abrikozen, studentenhaver en 1 klein potje confituur',
+					cheeses: [
+						{ name: 'Keiems bloempje van geitenmelk', itemType: 'cheese', weight: 190, unitType: 'whole', unitCount: 1, note: '1 hele' },
+						{ name: 'Keiems bloempje winterkruiden', itemType: 'cheese', weight: 190, unitType: 'whole', unitCount: 1, note: '1 hele' },
+						{ name: 'Keisdrupperke/Drie Mussen', itemType: 'cheese', weight: 200, unitType: 'whole', unitCount: 1, note: '1 hele' },
+						{ name: 'Landana Blue', itemType: 'cheese', weight: 120, unitType: 'cut', unitCount: 0, note: '' },
+						{ name: 'Jersey Mild', itemType: 'cheese', weight: 150, unitType: 'cut', unitCount: 0, note: '' },
+						{ name: 'Gruyère Gourmet 18 maanden', itemType: 'cheese', weight: 150, unitType: 'cut', unitCount: 0, note: '' },
+					],
+				},
+				{
+					id: 'lactosevrij-3p',
+					name: 'LACTOSEVRIJ GENIETEN',
+					category: 'Kaasplank',
+					subtitle: '250 g per persoon',
+					persons: 3,
+					board: 'kleine ronde plank',
+					garnish: 'mini-vijgen, dadels, abrikozen, studentenhaver en 1 klein potje confituur',
+					cheeses: [
+						{ name: 'Keiems bloempje van geitenmelk', itemType: 'cheese', weight: 95, unitType: 'half', unitCount: 0.5, note: '1 halve' },
+						{ name: 'Keiems bloempje winterkruiden', itemType: 'cheese', weight: 190, unitType: 'whole', unitCount: 1, note: '1 hele' },
+						{ name: 'Keisdrupperke/Drie Mussen', itemType: 'cheese', weight: 200, unitType: 'whole', unitCount: 1, note: '1 hele' },
+						{ name: 'Landana Blue', itemType: 'cheese', weight: 100, unitType: 'cut', unitCount: 0, note: '' },
+						{ name: 'Jersey Mild', itemType: 'cheese', weight: 85, unitType: 'cut', unitCount: 0, note: '' },
+						{ name: 'Gruyère Gourmet 18 maanden', itemType: 'cheese', weight: 85, unitType: 'cut', unitCount: 0, note: '' },
+					],
+				},
+				{
+					id: 'lactosevrij-2p',
+					name: 'LACTOSEVRIJ GENIETEN',
+					category: 'Kaasplank',
+					subtitle: '250 g per persoon',
+					persons: 2,
+					board: 'kleine ronde plank',
+					garnish: 'mini-vijgen, dadels, abrikozen, studentenhaver en 1 klein potje confituur',
+					cheeses: [
+						{ name: 'Keiems bloempje van geitenmelk', itemType: 'cheese', weight: 95, unitType: 'half', unitCount: 0.5, note: '1 halve' },
+						{ name: 'Keiems bloempje winterkruiden', itemType: 'cheese', weight: 95, unitType: 'half', unitCount: 0.5, note: '1 halve' },
+						{ name: 'Keisdrupperke/Drie Mussen', itemType: 'cheese', weight: 100, unitType: 'half', unitCount: 0.5, note: '1 halve' },
+						{ name: 'Landana Blue', itemType: 'cheese', weight: 60, unitType: 'cut', unitCount: 0, note: '' },
+						{ name: 'Jersey Mild', itemType: 'cheese', weight: 75, unitType: 'cut', unitCount: 0, note: '' },
+						{ name: 'Gruyère Gourmet 18 maanden', itemType: 'cheese', weight: 75, unitType: 'cut', unitCount: 0, note: '' },
+					],
+				},
+				{
+					id: 'vlees-raclette-4p',
+					name: 'VLEESSCHOTEL RACLETTE en fondue',
+					category: 'Vleesschotel',
+					subtitle: '125 g p.p.',
+					persons: 4,
+					board: 'kleine ronde plank',
+					garnish: 'klein potje cornichons, zilveruitjes, rode ajuinkonfijt, mini vijgjes en studentenhaver',
+					cheeses: [
+						{ name: 'Mini-chorizo', itemType: 'meat', weight: 100, unitType: 'bag', unitCount: 1, note: '1 zakje' },
+						{ name: 'Zwartewoudham', itemType: 'meat', weight: 90, unitType: 'cut', unitCount: 0, note: '' },
+						{ name: 'Grisonvlees', itemType: 'meat', weight: 40, unitType: 'slices', unitCount: 8, note: '8 sneetjes (± 40 gr)' },
+						{ name: 'Parmaham', itemType: 'meat', weight: 90, unitType: 'cut', unitCount: 0, note: '' },
+						{ name: 'Gerookte coppa', itemType: 'meat', weight: 90, unitType: 'cut', unitCount: 0, note: '' },
+						{ name: 'Salami met peperkorst', itemType: 'meat', weight: 90, unitType: 'cut', unitCount: 0, note: '' },
+					],
+				},
+				{
+					id: 'vlees-raclette-5p',
+					name: 'VLEESSCHOTEL RACLETTE en fondue',
+					category: 'Vleesschotel',
+					subtitle: '125 g p.p.',
+					persons: 5,
+					board: 'kleine vierkante plank',
+					garnish: 'groot potje cornichons, zilveruitjes, klein potje rode ajuinkonfijt, mini vijgjes en studentenhaver',
+					cheeses: [
+						{ name: 'Mini-chorizo', itemType: 'meat', weight: 100, unitType: 'bag', unitCount: 1, note: '1 zakje' },
+						{ name: 'Zwartewoudham', itemType: 'meat', weight: 120, unitType: 'cut', unitCount: 0, note: '' },
+						{ name: 'Grisonvlees', itemType: 'meat', weight: 50, unitType: 'slices', unitCount: 10, note: '10 sneetjes (± 50 gr)' },
+						{ name: 'Parmaham', itemType: 'meat', weight: 120, unitType: 'cut', unitCount: 0, note: '' },
+						{ name: 'Gerookte coppa', itemType: 'meat', weight: 120, unitType: 'cut', unitCount: 0, note: '' },
+						{ name: 'Salami met peperkorst', itemType: 'meat', weight: 115, unitType: 'cut', unitCount: 0, note: '' },
+					],
+				},
+				{
+					id: 'vlees-raclette-6p',
+					name: 'VLEESSCHOTEL RACLETTE en fondue',
+					category: 'Vleesschotel',
+					subtitle: '125 g p.p.',
+					persons: 6,
+					board: 'kleine vierkante plank',
+					garnish: 'groot potje cornichons, zilveruitjes, klein potje rode ajuinkonfijt, mini vijgjes en studentenhaver',
+					cheeses: [
+						{ name: 'Mini-chorizo', itemType: 'meat', weight: 100, unitType: 'bag', unitCount: 1, note: '1 zakje' },
+						{ name: 'Zwartewoudham', itemType: 'meat', weight: 150, unitType: 'cut', unitCount: 0, note: '' },
+						{ name: 'Grisonvlees', itemType: 'meat', weight: 60, unitType: 'slices', unitCount: 12, note: '12 sneetjes (± 60 gr)' },
+						{ name: 'Parmaham', itemType: 'meat', weight: 150, unitType: 'cut', unitCount: 0, note: '' },
+						{ name: 'Gerookte coppa', itemType: 'meat', weight: 145, unitType: 'cut', unitCount: 0, note: '' },
+						{ name: 'Salami met peperkorst', itemType: 'meat', weight: 145, unitType: 'cut', unitCount: 0, note: '' },
+					],
+				},
+			];
 
-				const combinedMap = { ...productStats };
-				if (includeZeroCatalog) {
-					products.forEach((p) => {
-						if (!combinedMap[p]) {
-							combinedMap[p] = {
-								qty: 0,
-								orderCount: 0,
-								persons: 0,
+			let plateWasteBufferPercent = 0;
+
+			function plateNormalizePlate(plate) {
+				const category =
+					plate.category ||
+					(plate.name && plate.name.toLowerCase().includes('vlees')
+						? 'Vleesschotel'
+						: 'Kaasplank');
+				const defaultItemType = category === 'Vleesschotel' ? 'meat' : 'cheese';
+				return {
+					...plate,
+					category,
+					cheeses: (plate.cheeses || []).map((c) => ({
+						...c,
+						itemType: c.itemType || defaultItemType,
+						unitType: c.unitType || 'cut',
+						unitCount: Number(c.unitCount) || 0,
+					})),
+				};
+			}
+
+			function plateFormatGrams(g) {
+				return `${Math.round(g).toLocaleString('nl-BE')} g`;
+			}
+
+			function plateFormatKg(g) {
+				return `${(g / 1000).toFixed(2).replace('.', ',')} kg`;
+			}
+
+			function plateGetPlateTotalWeight(plate) {
+				return plate.cheeses.reduce((sum, c) => sum + (Number(c.weight) || 0), 0);
+			}
+
+			// Save plates in the single source of truth: localStorage +
+			// the main backup / Google Drive JSON (via persistLocal /
+			// pushAllToCloud). No second Drive connection.
+			function plateSavePlates() {
+				persistLocal();
+				if (cloudConfig.urlOrClientId) pushAllToCloud(false);
+			}
+
+			function plateGetGroupedPlates() {
+				const groups = {};
+				plateList.forEach((plate) => {
+					const key = plate.name.trim();
+					if (!groups[key]) {
+						groups[key] = {
+							name: key,
+							category: plate.category || 'Kaasplank',
+							subtitle: plate.subtitle || '',
+							variants: [],
+						};
+					}
+					groups[key].variants.push(plate);
+				});
+				Object.values(groups).forEach((g) => {
+					g.variants.sort((a, b) => a.persons - b.persons);
+				});
+				return Object.values(groups);
+			}
+
+			function plateGetCategoryBadgeHtml(category) {
+				if (category === 'Vleesschotel') {
+					return `<span class="inline-flex items-center gap-1 text-[11px] font-semibold text-rose-800 bg-rose-500/15 border border-rose-500/20 px-2 py-0.5 rounded-md">🥩 Vleesschotel</span>`;
+				}
+				return `<span class="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-800 bg-amber-500/15 border border-amber-500/20 px-2 py-0.5 rounded-md">🧀 Kaasplank</span>`;
+			}
+
+			function plateSetWasteBuffer(percent) {
+				plateWasteBufferPercent = percent;
+				[0, 5, 10].forEach((p) => {
+					const btn = document.getElementById(`plate-waste-btn-${p}`);
+					if (!btn) return;
+					if (p === percent) {
+						btn.className = 'px-2.5 py-1 rounded-md bg-amber-600 text-white transition';
+					} else {
+						btn.className = 'px-2.5 py-1 rounded-md text-stone-600 hover:text-stone-900 transition';
+					}
+				});
+				plateRenderSummary();
+			}
+
+			// Core aggregation: quantities come from the real orders,
+			// not from manual input. Unmatched platter lines are
+			// collected separately so Benjamin can see and fix them.
+			function plateGetAggregatedData() {
+				let totalPlatters = 0;
+				let totalPersons = 0;
+				let totalNetGrams = 0;
+				const selectedItems = [];
+				const productMap = {};
+				const boardMap = {};
+				const garnishMap = {};
+				const unmatched = [];
+				const quantities = {};
+
+				(orders || []).forEach((o) => {
+					(o.items || []).forEach((it) => {
+						const name = String(it.product || '').trim();
+						if (!name) return;
+						const qty = Number(it.qty) || 0;
+						if (qty <= 0) return;
+						const nameMatches = plateList.filter(
+							(p) => p.name.trim().toLowerCase() === name.toLowerCase(),
+						);
+						if (nameMatches.length === 0) return; // not a platter at all
+						const persons = Number(it.persons);
+						const exact = nameMatches.find(
+							(p) => Number(p.persons) === persons,
+						);
+						if (!exact) {
+							unmatched.push({
+								orderId: o.id || '',
+								date: o.date || '',
+								product: name,
+								persons:
+									it.persons === '' || it.persons === null || it.persons === undefined
+										? '—'
+										: it.persons,
+								qty,
+							});
+							return;
+						}
+						quantities[exact.id] = (quantities[exact.id] || 0) + qty;
+					});
+				});
+
+				plateList.forEach((plate) => {
+					const qty = quantities[plate.id] || 0;
+					if (qty <= 0) return;
+					totalPlatters += qty;
+					totalPersons += plate.persons * qty;
+					const plateWeight = plateGetPlateTotalWeight(plate);
+					totalNetGrams += plateWeight * qty;
+					selectedItems.push({ plate, qty, subtotalGrams: plateWeight * qty });
+					if (plate.board && plate.board.trim()) {
+						const bKey = plate.board.trim();
+						boardMap[bKey] = (boardMap[bKey] || 0) + qty;
+					}
+					if (plate.garnish && plate.garnish.trim()) {
+						const gKey = plate.garnish.trim();
+						garnishMap[gKey] = (garnishMap[gKey] || 0) + qty;
+					}
+					const defaultItemType = plate.category === 'Vleesschotel' ? 'meat' : 'cheese';
+					plate.cheeses.forEach((item) => {
+						const pName = item.name.trim();
+						const pType = item.itemType || defaultItemType;
+						const key = `${pType}::${pName.toLowerCase()}`;
+						if (!productMap[key]) {
+							productMap[key] = {
+								name: pName,
+								itemType: pType,
+								netGrams: 0,
+								cutGrams: 0,
+								totalWholeUnits: 0,
+								totalBags: 0,
+								totalSlices: 0,
+								hasPieces: false,
+								hasBags: false,
+								hasSlices: false,
 							};
 						}
+						const entry = productMap[key];
+						const addedGrams = (Number(item.weight) || 0) * qty;
+						entry.netGrams += addedGrams;
+						if (item.unitType === 'whole' || item.unitType === 'half') {
+							entry.hasPieces = true;
+							const unitFraction = item.unitType === 'whole' ? 1 : 0.5;
+							entry.totalWholeUnits += unitFraction * qty;
+						} else if (item.unitType === 'bag') {
+							entry.hasBags = true;
+							const bagCount = Number(item.unitCount) || 1;
+							entry.totalBags += bagCount * qty;
+						} else if (item.unitType === 'slices') {
+							entry.hasSlices = true;
+							const sliceCount = Number(item.unitCount) || 0;
+							entry.totalSlices += sliceCount * qty;
+							entry.cutGrams += addedGrams;
+						} else {
+							entry.cutGrams += addedGrams;
+						}
 					});
+				});
+
+				const allProducts = Object.values(productMap)
+					.map((item) => {
+						const extraWasteGrams = Math.round(
+							item.cutGrams * (plateWasteBufferPercent / 100),
+						);
+						const orderGrams = item.netGrams + extraWasteGrams;
+						const wholePiecesToOrder = item.hasPieces
+							? Math.ceil(item.totalWholeUnits)
+							: 0;
+						return { ...item, extraWasteGrams, orderGrams, wholePiecesToOrder };
+					})
+					.sort((a, b) => b.orderGrams - a.orderGrams);
+
+				const cheeses = allProducts.filter((p) => p.itemType === 'cheese');
+				const meats = allProducts.filter((p) => p.itemType === 'meat');
+				const totalCheeseOrderGrams = cheeses.reduce((sum, c) => sum + c.orderGrams, 0);
+				const totalMeatOrderGrams = meats.reduce((sum, m) => sum + m.orderGrams, 0);
+				const totalOrderGrams = totalCheeseOrderGrams + totalMeatOrderGrams;
+
+				return {
+					totalPlatters,
+					totalPersons,
+					totalNetGrams,
+					totalOrderGrams,
+					totalCheeseOrderGrams,
+					totalMeatOrderGrams,
+					selectedItems,
+					cheeses,
+					meats,
+					boards: Object.entries(boardMap),
+					garnishes: Object.entries(garnishMap),
+					unmatched,
+				};
+			}
+
+			function plateRenderProductSummaryCard(item) {
+				const badges = [];
+				if (item.hasPieces) {
+					const exactStr = Number.isInteger(item.totalWholeUnits)
+						? `${item.totalWholeUnits} hele`
+						: `${item.totalWholeUnits.toString().replace('.', ',')} stuks → ${item.wholePiecesToOrder} hele bestellen`;
+					badges.push(`<span class="inline-block text-[11px] font-semibold text-amber-800 bg-amber-500/15 px-2 py-0.5 rounded-md">Stuks: ${exactStr}</span>`);
+				}
+				if (item.hasBags) {
+					badges.push(`<span class="inline-block text-[11px] font-semibold text-rose-800 bg-rose-500/15 px-2 py-0.5 rounded-md">Verpakking: ${item.totalBags} ${item.totalBags === 1 ? 'zakje' : 'zakjes'}</span>`);
+				}
+				if (item.hasSlices && item.totalSlices > 0) {
+					badges.push(`<span class="inline-block text-[11px] font-semibold text-stone-800 bg-stone-200/80 px-2 py-0.5 rounded-md">Aantal: ${item.totalSlices} sneetjes</span>`);
+				}
+				const badgeRow = badges.length > 0 ? `<div class="flex flex-wrap gap-1.5 mt-1">${badges.join('')}</div>` : '';
+				let wasteBadge = '';
+				if (item.extraWasteGrams > 0) {
+					wasteBadge = `<span class="block text-[11px] text-stone-400 mt-0.5">Netto ${plateFormatGrams(item.netGrams)} + ${plateFormatGrams(item.extraWasteGrams)} snijverlies</span>`;
+				}
+				return `
+					<div class="p-3 rounded-xl bg-stone-50 border border-stone-200 flex items-start justify-between gap-3">
+						<div class="min-w-0 flex-1">
+							<p class="text-sm font-semibold text-stone-900 leading-snug">${escapeHtml(item.name)}</p>
+							${badgeRow}
+							${wasteBadge}
+						</div>
+						<div class="text-right shrink-0">
+							<span class="text-sm font-bold text-stone-900 font-mono block">${plateFormatGrams(item.orderGrams)}</span>
+							<span class="text-[11px] text-stone-500 font-mono">${plateFormatKg(item.orderGrams)}</span>
+						</div>
+					</div>
+				`;
+			}
+
+			function plateRenderSummary() {
+				const data = plateGetAggregatedData();
+				document.getElementById('plate-summary-total-platters').textContent = `${data.totalPlatters} ${data.totalPlatters === 1 ? 'schotel' : 'schotels'}`;
+				document.getElementById('plate-summary-total-kg').textContent = plateFormatKg(data.totalOrderGrams);
+				document.getElementById('plate-summary-total-persons').textContent = `${data.totalPersons} personen totaal (${plateFormatGrams(data.totalNetGrams)} netto)`;
+
+				const emptyEl = document.getElementById('plate-summary-empty');
+				const activeEl = document.getElementById('plate-summary-active');
+				if (data.totalPlatters === 0) {
+					emptyEl.classList.remove('hidden');
+					activeEl.classList.add('hidden');
+				} else {
+					emptyEl.classList.add('hidden');
+					activeEl.classList.remove('hidden');
 				}
 
-				const sortedEntries = Object.entries(combinedMap).sort(
-					(a, b) => {
-						if (b[1].qty !== a[1].qty) return b[1].qty - a[1].qty;
-						return a[0].localeCompare(b[0], 'nl');
-					},
-				);
+				document.getElementById('plate-summary-platters-breakdown').innerHTML = data.selectedItems
+					.map((item) => {
+						const isMeat = item.plate.category === 'Vleesschotel';
+						return `
+						<li class="flex items-center justify-between text-xs py-1.5 px-2.5 rounded-lg bg-stone-50 border border-stone-200">
+							<span class="font-medium text-stone-800">
+								<strong class="${isMeat ? 'text-rose-700' : 'text-amber-700'}">${item.qty}×</strong> ${escapeHtml(item.plate.name)} (${item.plate.persons}p)
+							</span>
+							<span class="font-mono text-stone-500">${plateFormatGrams(item.subtotalGrams)}</span>
+						</li>
+					`;
+					})
+					.join('');
 
-				// Dynamic height so every product label stays legible
-				const dynamicHeight = Math.max(
-					320,
-					sortedEntries.length * 28 + 70,
-				);
-				wrapper.style.height = `${dynamicHeight}px`;
-
-				const labels = sortedEntries.map(([name]) => name);
-				const qtyData = sortedEntries.map(([, val]) => val.qty);
-				const orderCountData = sortedEntries.map(
-					([, val]) => val.orderCount,
-				);
-
-				if (productsCountChartInstance) {
-					productsCountChartInstance.destroy();
+				const cheeseSection = document.getElementById('plate-summary-cheese-section');
+				if (data.cheeses.length > 0) {
+					cheeseSection.classList.remove('hidden');
+					document.getElementById('plate-summary-cheese-subtotal').textContent = `${plateFormatGrams(data.totalCheeseOrderGrams)} (${plateFormatKg(data.totalCheeseOrderGrams)})`;
+					document.getElementById('plate-summary-cheeses-list').innerHTML = data.cheeses.map((c) => plateRenderProductSummaryCard(c)).join('');
+				} else {
+					cheeseSection.classList.add('hidden');
 				}
 
-				productsCountChartInstance = new Chart(
-					canvas.getContext('2d'),
-					{
-						type: 'bar',
-						data: {
-							labels,
-							datasets: [
-								{
-									label: 'Totaal bestelde stuks',
-									data: qtyData,
-									backgroundColor: '#d97706',
-									borderColor: '#b45309',
-									borderWidth: 1,
-									borderRadius: 4,
-								},
-								{
-									label: 'Aantal bestellingen waarin besteld',
-									data: orderCountData,
-									backgroundColor: '#78716c',
-									borderColor: '#57534e',
-									borderWidth: 1,
-									borderRadius: 4,
-								},
-							],
-						},
-						options: {
-							indexAxis: 'y',
-							responsive: true,
-							maintainAspectRatio: false,
-							plugins: {
-								legend: {
-									position: 'top',
-									labels: {
-										font: {
-											family: 'Inter',
-											size: 12,
-											weight: '600',
-										},
-									},
-								},
-								tooltip: {
-									callbacks: {
-										afterBody: (items) => {
-											const idx = items[0]?.dataIndex;
-											if (
-												idx !== undefined &&
-												sortedEntries[idx]
-											) {
-												const pers =
-													sortedEntries[idx][1]
-														.persons;
-												return pers > 0
-													? `Totaal personen: ${pers} pers.`
-													: '';
-											}
-											return '';
-										},
-									},
-								},
-							},
-							scales: {
-								x: {
-									beginAtZero: true,
-									ticks: {
-										precision: 0,
-										font: { family: 'Inter', size: 11 },
-									},
-									grid: { color: '#f5f5f4' },
-								},
-								y: {
-									ticks: {
-										autoSkip: false,
-										font: {
-											family: 'Inter',
-											size: 11,
-											weight: '500',
-										},
-									},
-									grid: { display: false },
-								},
-							},
-						},
-					},
+				const meatSection = document.getElementById('plate-summary-meat-section');
+				if (data.meats.length > 0) {
+					meatSection.classList.remove('hidden');
+					document.getElementById('plate-summary-meat-subtotal').textContent = `${plateFormatGrams(data.totalMeatOrderGrams)} (${plateFormatKg(data.totalMeatOrderGrams)})`;
+					document.getElementById('plate-summary-meats-list').innerHTML = data.meats.map((m) => plateRenderProductSummaryCard(m)).join('');
+				} else {
+					meatSection.classList.add('hidden');
+				}
+
+				const boardHtml = data.boards
+					.map(
+						([boardName, count]) => `
+					<div class="flex items-center justify-between text-xs py-1.5 px-3 rounded-lg bg-stone-100 text-stone-800">
+						<span>🪵 ${escapeHtml(boardName)}</span>
+						<span class="font-bold">${count}×</span>
+					</div>
+				`,
+					)
+					.join('');
+				const garnishHtml = data.garnishes
+					.map(
+						([garnishText, count]) => `
+					<div class="p-2.5 rounded-lg bg-stone-50 border border-stone-200 text-xs text-stone-700 flex items-start justify-between gap-2">
+						<span>🍇 ${escapeHtml(garnishText)}</span>
+						<span class="font-bold text-amber-800 bg-amber-500/15 px-2 py-0.5 rounded shrink-0">${count}× set</span>
+					</div>
+				`,
+					)
+					.join('');
+				document.getElementById('plate-summary-garnishes-list').innerHTML =
+					boardHtml + garnishHtml ||
+					'<p class="text-xs text-stone-400 italic">Geen plank- of garnituurgegevens opgegeven.</p>';
+
+				const unmatchedSection = document.getElementById('plate-summary-unmatched-section');
+				if (data.unmatched.length > 0) {
+					unmatchedSection.classList.remove('hidden');
+					document.getElementById('plate-summary-unmatched-list').innerHTML = data.unmatched
+						.map(
+							(u) => `
+						<li class="flex items-center justify-between text-xs py-1.5 px-2.5 rounded-lg bg-red-50 border border-red-100">
+							<span class="font-medium text-stone-800">${escapeHtml(u.product)} — ${escapeHtml(String(u.persons))}p × ${u.qty}</span>
+							<span class="font-mono text-stone-500">Bestelling ${escapeHtml(u.orderId)}${u.date ? ` (${escapeHtml(u.date)})` : ''}</span>
+						</li>
+					`,
+						)
+						.join('');
+				} else {
+					unmatchedSection.classList.add('hidden');
+				}
+			}
+
+			function plateRenderTab() {
+				plateRenderSummary();
+				plateRenderManagePlatters();
+			}
+
+			function plateDownloadShoppingListPDF() {
+				const data = plateGetAggregatedData();
+				if (data.totalPlatters === 0) {
+					showToast('Nog geen kaasplanken of vleesschotels in de bestellingen.');
+					return;
+				}
+				const doc = createPdfDoc();
+				if (!doc) {
+					showToast('jsPDF kon niet worden geladen.');
+					return;
+				}
+				const items = [...data.cheeses, ...data.meats];
+				const pageWidth = doc.internal.pageSize.getWidth();
+				const pageHeight = doc.internal.pageSize.getHeight();
+				const marginX = 12;
+				const tableWidth = pageWidth - marginX * 2;
+				const colWidths = [tableWidth - 42 - 52, 42, 52];
+				const colX = [marginX, marginX + colWidths[0], marginX + colWidths[0] + colWidths[1]];
+				let y = 14;
+				doc.setFillColor(28, 25, 23);
+				doc.rect(marginX, y - 6, tableWidth, 9, 'F');
+				doc.setFont('helvetica', 'bold');
+				doc.setFontSize(11);
+				doc.setTextColor(251, 191, 36);
+				doc.text('THE CHEESE REBEL — Bestellijst Kaas & Vlees', marginX + 2, y);
+				y += 9;
+				doc.setFont('helvetica', 'normal');
+				doc.setFontSize(9);
+				doc.setTextColor(60, 60, 60);
+				const meta = `${data.totalPlatters} schotels • ${data.totalPersons} personen • Totaal ${plateFormatKg(data.totalOrderGrams)}${plateWasteBufferPercent > 0 ? ` • incl. +${plateWasteBufferPercent}% snijverlies` : ''} • ${new Date().toLocaleDateString('nl-BE')}`;
+				doc.text(meta, marginX, y);
+				y += 8;
+				const drawHeader = (yy) => {
+					doc.setFillColor(222, 224, 228);
+					doc.rect(marginX, yy, tableWidth, 6, 'F');
+					doc.setFont('helvetica', 'bold');
+					doc.setFontSize(8.5);
+					doc.setTextColor(25, 25, 25);
+					doc.text('Product', colX[0] + 2, yy + 4.2);
+					doc.text('Te bestellen', colX[1] + colWidths[1] - 2, yy + 4.2, { align: 'right' });
+					doc.text('Opmerking', colX[2] + 2, yy + 4.2);
+					return yy + 6;
+				};
+				y = drawHeader(y);
+				const drawSection = (yy, label) => {
+					doc.setFillColor(238, 235, 229);
+					doc.rect(marginX, yy, tableWidth, 5.5, 'F');
+					doc.setFont('helvetica', 'bold');
+					doc.setFontSize(8.5);
+					doc.setTextColor(28, 25, 23);
+					doc.text(label, marginX + 2, yy + 3.8);
+					return yy + 5.5;
+				};
+				const drawRows = (yy, list) => {
+					list.forEach((item) => {
+						const notes = [];
+						if (item.hasPieces) notes.push(`${item.wholePiecesToOrder} hele`);
+						if (item.hasBags) notes.push(`${item.totalBags} zakjes`);
+						if (item.hasSlices && item.totalSlices > 0) notes.push(`${item.totalSlices} sneetjes`);
+						const nameLines = doc.splitTextToSize(item.name, colWidths[0] - 4);
+						const rowH = Math.max(6, nameLines.length * 4.2 + 1.8);
+						if (yy + rowH > pageHeight - 10) {
+							doc.addPage();
+							yy = 12;
+							yy = drawHeader(yy);
+						}
+						doc.setFont('helvetica', 'normal');
+						doc.setFontSize(9);
+						doc.setTextColor(25, 25, 25);
+						doc.text(nameLines, colX[0] + 2, yy + 4.2);
+						doc.setFont('helvetica', 'bold');
+						doc.text(`${plateFormatGrams(item.orderGrams)} (${plateFormatKg(item.orderGrams)})`, colX[1] + colWidths[1] - 2, yy + 4.2, { align: 'right' });
+						doc.setFont('helvetica', 'normal');
+						doc.setFontSize(8.5);
+						doc.setTextColor(90, 90, 90);
+						doc.text(notes.join(', '), colX[2] + 2, yy + 4.2);
+						doc.setDrawColor(220, 220, 220);
+						doc.line(marginX, yy + rowH, marginX + tableWidth, yy + rowH);
+						yy += rowH;
+					});
+					return yy;
+				};
+				if (data.cheeses.length > 0) {
+					y = drawSection(y, 'Kazen');
+					y = drawRows(y, data.cheeses);
+				}
+				if (data.meats.length > 0) {
+					y = drawSection(y, 'Vleeswaren');
+					y = drawRows(y, data.meats);
+				}
+				const drawCountRows = (yy, list, countLabel) => {
+					list.forEach(([label, count]) => {
+						const nameLines = doc.splitTextToSize(label, colWidths[0] - 4);
+						const rowH = Math.max(6, nameLines.length * 4.2 + 1.8);
+						if (yy + rowH > pageHeight - 10) {
+							doc.addPage();
+							yy = 12;
+							yy = drawHeader(yy);
+						}
+						doc.setFont('helvetica', 'normal');
+						doc.setFontSize(9);
+						doc.setTextColor(25, 25, 25);
+						doc.text(nameLines, colX[0] + 2, yy + 4.2);
+						doc.setFont('helvetica', 'bold');
+						doc.text(`${count}x`, colX[1] + colWidths[1] - 2, yy + 4.2, { align: 'right' });
+						doc.setFont('helvetica', 'normal');
+						doc.setFontSize(8.5);
+						doc.setTextColor(90, 90, 90);
+						doc.text(countLabel, colX[2] + 2, yy + 4.2);
+						doc.setDrawColor(220, 220, 220);
+						doc.line(marginX, yy + rowH, marginX + tableWidth, yy + rowH);
+						yy += rowH;
+					});
+					return yy;
+				};
+				if (data.boards.length > 0) {
+					y = drawSection(y, 'Planken');
+					y = drawCountRows(y, data.boards, 'plank');
+				}
+				if (data.garnishes.length > 0) {
+					y = drawSection(y, 'Garnituur');
+					y = drawCountRows(y, data.garnishes, 'per schotel');
+				}
+				const fileName = `cheese_rebel_bestellijst_kaas_vlees_${new Date().toISOString().slice(0, 10)}.pdf`;
+				downloadPdfBlob(doc, fileName, `Bestellijst PDF klaar (${items.length} producten, ${plateFormatKg(data.totalOrderGrams)}):`);
+			}
+
+			// --- Manage plates ---
+			function plateRenderManagePlatters() {
+				const container = document.getElementById('plate-manage-platters-list');
+				const groups = plateGetGroupedPlates();
+				if (groups.length === 0) {
+					container.innerHTML = `<div class="card text-center py-8"><p class="text-sm font-medium text-stone-600">Nog geen schotels. Voeg er een toe of herstel de standaardplanken.</p></div>`;
+					plateUpdateDatalistNames();
+					return;
+				}
+				container.innerHTML = groups
+					.map((group) => {
+						const isMeat = group.category === 'Vleesschotel';
+						const headerBg = isMeat ? 'bg-rose-50' : 'bg-amber-50';
+						return `
+					<div class="card !p-0 overflow-hidden">
+						<div class="${headerBg} px-5 py-3.5 border-b border-stone-200 flex flex-wrap items-center justify-between gap-2">
+							<div>
+								<div class="flex flex-wrap items-center gap-2">
+									<h3 class="sec-title">${escapeHtml(group.name)}</h3>
+									${plateGetCategoryBadgeHtml(group.category)}
+								</div>
+								${group.subtitle ? `<p class="text-xs text-stone-500 mt-0.5">${escapeHtml(group.subtitle)}</p>` : ''}
+							</div>
+							<button type="button" onclick="plateOpenNewVariantForGroup('${group.name.replace(/'/g, "\\'")}', '${(group.subtitle || '').replace(/'/g, "\\'")}', '${group.category}')"
+								class="text-xs font-semibold text-amber-800 bg-white hover:bg-amber-50 border border-stone-300 px-3 py-1.5 rounded-xl transition">
+								+ Variant toevoegen
+							</button>
+						</div>
+						<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 p-5">
+							${group.variants
+								.map((v) => {
+									const totalW = plateGetPlateTotalWeight(v);
+									return `
+									<div class="border border-stone-200 rounded-xl p-4 bg-stone-50 flex flex-col justify-between">
+										<div>
+											<div class="flex items-start justify-between gap-2 mb-2">
+												<div>
+													<span class="font-bold text-stone-900">${v.persons} PERSONEN</span>
+													<span class="ml-1.5 text-xs font-semibold ${isMeat ? 'text-rose-800 bg-rose-500/15' : 'text-amber-800 bg-amber-500/15'} px-2 py-0.5 rounded">${plateFormatGrams(totalW)}</span>
+												</div>
+											</div>
+											${v.board ? `<p class="text-xs text-stone-500 mb-3">Plank: ${escapeHtml(v.board)}</p>` : ''}
+											<ul class="space-y-1 text-xs text-stone-700 border-t border-stone-200 pt-2.5 mb-3">
+												${v.cheeses
+													.map(
+														(c) => `
+													<li class="flex justify-between gap-2">
+														<span class="truncate">${escapeHtml(c.name)} ${c.note ? `<span class="${isMeat ? 'text-rose-700' : 'text-amber-700'}">(${escapeHtml(c.note)})</span>` : ''}</span>
+														<span class="font-mono font-medium shrink-0">${c.weight}g</span>
+													</li>
+												`,
+													)
+													.join('')}
+											</ul>
+											${v.garnish ? `<p class="text-[11px] text-stone-500 italic mb-3">Garnituur: ${escapeHtml(v.garnish)}</p>` : ''}
+										</div>
+										<div class="flex items-center gap-2 pt-3 border-t border-stone-200 mt-auto">
+											<button type="button" onclick="plateEditPlate('${v.id}')" class="flex-1 py-1.5 px-2.5 text-xs font-semibold bg-white hover:bg-stone-100 text-stone-700 border border-stone-300 rounded-lg transition">Bewerken</button>
+											<button type="button" onclick="plateDuplicatePlate('${v.id}')" class="py-1.5 px-2.5 text-xs font-semibold bg-white hover:bg-amber-50 text-amber-800 border border-stone-300 rounded-lg transition" title="Dupliceer deze schotel om snel een ander formaat te maken">Dupliceer</button>
+											<button type="button" onclick="plateDeletePlate('${v.id}')" class="py-1.5 px-2 text-xs font-semibold bg-white hover:bg-red-50 text-red-600 border border-stone-300 rounded-lg transition" title="Verwijderen">🗑️</button>
+										</div>
+									</div>
+								`;
+								})
+								.join('')}
+						</div>
+					</div>
+				`;
+					})
+					.join('');
+				plateUpdateDatalistNames();
+			}
+
+			function plateUpdateDatalistNames() {
+				const datalist = document.getElementById('plate-existing-plate-names');
+				if (!datalist) return;
+				const uniqueNames = [...new Set(plateList.map((p) => p.name))];
+				datalist.innerHTML = uniqueNames.map((n) => `<option value="${escapeHtml(n)}">`).join('');
+			}
+
+			function plateOpenNewPlateForm() {
+				document.getElementById('plate-editor-title').textContent = 'Nieuwe Schotel / Plank Toevoegen';
+				document.getElementById('plate-edit-id').value = '';
+				document.getElementById('plate-field-name').value = '';
+				document.getElementById('plate-field-category').value = 'Kaasplank';
+				document.getElementById('plate-field-persons').value = 4;
+				document.getElementById('plate-field-board').value = 'midden ronde plank';
+				document.getElementById('plate-field-subtitle').value = '';
+				document.getElementById('plate-field-garnish').value = '';
+				const container = document.getElementById('plate-editor-cheeses-container');
+				container.innerHTML = '';
+				plateAddCheeseRow();
+				plateAddCheeseRow();
+				plateAddCheeseRow();
+				plateUpdateEditorTotalWeight();
+				const card = document.getElementById('plate-editor-card');
+				card.classList.remove('hidden');
+				card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+			}
+
+			function plateOpenNewVariantForGroup(name, subtitle, category) {
+				plateOpenNewPlateForm();
+				document.getElementById('plate-editor-title').textContent = `Nieuwe variant: ${name}`;
+				document.getElementById('plate-field-name').value = name;
+				document.getElementById('plate-field-category').value = category || 'Kaasplank';
+				document.getElementById('plate-field-subtitle').value = subtitle || '';
+				const variants = plateList.filter((p) => p.name === name);
+				const maxPersons = variants.reduce((m, p) => Math.max(m, Number(p.persons) || 0), 0);
+				document.getElementById('plate-field-persons').value = maxPersons > 0 ? maxPersons + 1 : 4;
+			}
+
+			function plateClosePlateForm() {
+				document.getElementById('plate-editor-card').classList.add('hidden');
+			}
+
+			// NOTE: the standalone calculator called editPlate() here, but
+			// never defined it — its Bewerken button was broken. This
+			// implementation fills the editor from the saved plate.
+			function plateEditPlate(plateId) {
+				const plate = plateList.find((p) => p.id === plateId);
+				if (!plate) return;
+				document.getElementById('plate-editor-title').textContent = 'Schotel Bewerken';
+				document.getElementById('plate-edit-id').value = plate.id;
+				document.getElementById('plate-field-name').value = plate.name || '';
+				document.getElementById('plate-field-category').value = plate.category || 'Kaasplank';
+				document.getElementById('plate-field-persons').value = plate.persons || 4;
+				document.getElementById('plate-field-board').value = plate.board || '';
+				document.getElementById('plate-field-subtitle').value = plate.subtitle || '';
+				document.getElementById('plate-field-garnish').value = plate.garnish || '';
+				const container = document.getElementById('plate-editor-cheeses-container');
+				container.innerHTML = '';
+				(plate.cheeses || []).forEach((c) => plateAddCheeseRow(c));
+				if ((plate.cheeses || []).length === 0) plateAddCheeseRow();
+				plateUpdateEditorTotalWeight();
+				const card = document.getElementById('plate-editor-card');
+				card.classList.remove('hidden');
+				card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+			}
+
+			function plateDuplicatePlate(plateId) {
+				const plate = plateList.find((p) => p.id === plateId);
+				if (!plate) return;
+				const copy = JSON.parse(JSON.stringify(plate));
+				copy.id = `plate-${Date.now()}`;
+				copy.persons = (Number(copy.persons) || 2) + 1;
+				plateList.push(copy);
+				plateSavePlates();
+				plateRenderManagePlatters();
+				plateRenderSummary();
+				showToast(`"${copy.name}" gedupliceerd als ${copy.persons}-persoonsvariant.`);
+				plateEditPlate(copy.id);
+			}
+
+			function plateDeletePlate(plateId) {
+				const plate = plateList.find((p) => p.id === plateId);
+				if (!plate) return;
+				if (
+					!confirm(
+						`Weet je zeker dat je "${plate.name} (${plate.persons} personen)" wilt verwijderen?`,
+					)
+				)
+					return;
+				plateList = plateList.filter((p) => p.id !== plateId);
+				plateSavePlates();
+				plateRenderManagePlatters();
+				plateRenderSummary();
+				showToast('Schotel verwijderd.');
+			}
+
+			function plateAddCheeseRow(cheeseData = null) {
+				const defaultCat = document.getElementById('plate-field-category')?.value || 'Kaasplank';
+				const defaultItemType = defaultCat === 'Vleesschotel' ? 'meat' : 'cheese';
+				const data = cheeseData || {
+					name: '',
+					itemType: defaultItemType,
+					weight: '',
+					unitType: 'cut',
+					unitCount: 0,
+					note: '',
+				};
+				const container = document.getElementById('plate-editor-cheeses-container');
+				const row = document.createElement('div');
+				row.className = 'plate-cheese-editor-row grid grid-cols-12 gap-2 items-center bg-stone-50 p-2.5 rounded-xl border border-stone-200';
+				const showCountInput = data.unitType === 'slices' || data.unitType === 'bag';
+				const defaultCountVal =
+					data.unitCount || (data.unitType === 'bag' ? 1 : data.unitType === 'slices' ? 8 : '');
+				row.innerHTML = `
+					<div class="col-span-12 sm:col-span-4">
+						<input type="text" placeholder="Productnaam (bv. Parmaham of Gruyère)" required value="${escapeHtml(data.name || '')}"
+							class="plate-cheese-name w-full px-3 py-1.5 bg-white border border-stone-300 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-amber-500">
+					</div>
+					<div class="col-span-4 sm:col-span-2">
+						<select class="plate-cheese-item-type w-full px-2 py-1.5 bg-white border border-stone-300 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-amber-500">
+							<option value="cheese" ${data.itemType === 'cheese' ? 'selected' : ''}>🧀 Kaas</option>
+							<option value="meat" ${data.itemType === 'meat' ? 'selected' : ''}>🥩 Vlees</option>
+						</select>
+					</div>
+					<div class="col-span-4 sm:col-span-2">
+						<div class="relative">
+							<input type="number" min="1" max="10000" placeholder="Gram" required value="${data.weight || ''}"
+								oninput="plateUpdateEditorTotalWeight()"
+								class="plate-cheese-weight w-full pl-2.5 pr-6 py-1.5 bg-white border border-stone-300 rounded-lg text-xs font-mono focus:outline-none focus:ring-2 focus:ring-amber-500">
+							<span class="text-[11px] text-stone-400 absolute right-2 top-1.5">g</span>
+						</div>
+					</div>
+					<div class="col-span-4 sm:col-span-3 flex gap-1.5">
+						<select onchange="plateToggleRowUnitCount(this)" class="plate-cheese-unit w-full px-2 py-1.5 bg-white border border-stone-300 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-amber-500">
+							<option value="cut" ${data.unitType === 'cut' ? 'selected' : ''}>Snijwaar (g)</option>
+							<option value="whole" ${data.unitType === 'whole' ? 'selected' : ''}>1 hele</option>
+							<option value="half" ${data.unitType === 'half' ? 'selected' : ''}>1 halve</option>
+							<option value="bag" ${data.unitType === 'bag' ? 'selected' : ''}>Zakje(s)</option>
+							<option value="slices" ${data.unitType === 'slices' ? 'selected' : ''}>Sneetjes</option>
+						</select>
+						<input type="number" min="1" max="500" placeholder="Aantal" value="${defaultCountVal}"
+							class="plate-cheese-unit-count w-16 px-2 py-1.5 bg-white border border-stone-300 rounded-lg text-xs font-mono focus:outline-none focus:ring-2 focus:ring-amber-500 ${showCountInput ? '' : 'hidden'}">
+					</div>
+					<div class="col-span-12 sm:col-span-1 flex justify-end">
+						<button type="button" onclick="this.closest('.plate-cheese-editor-row').remove(); plateUpdateEditorTotalWeight();"
+							class="p-1.5 text-stone-400 hover:text-red-600 rounded-lg transition" title="Verwijder regel">✕</button>
+					</div>
+				`;
+				container.appendChild(row);
+			}
+
+			function plateToggleRowUnitCount(selectEl) {
+				const row = selectEl.closest('.plate-cheese-editor-row');
+				const countInput = row.querySelector('.plate-cheese-unit-count');
+				const val = selectEl.value;
+				if (val === 'slices' || val === 'bag') {
+					countInput.classList.remove('hidden');
+					if (!countInput.value) countInput.value = val === 'bag' ? 1 : 8;
+				} else {
+					countInput.classList.add('hidden');
+				}
+			}
+
+			function plateUpdateEditorTotalWeight() {
+				const weights = [...document.querySelectorAll('.plate-cheese-weight')].map(
+					(i) => Number(i.value) || 0,
 				);
+				const sum = weights.reduce((a, b) => a + b, 0);
+				document.getElementById('plate-editor-total-weight').textContent = plateFormatGrams(sum);
+			}
+
+			function plateSavePlateForm(event) {
+				event.preventDefault();
+				const existingId = document.getElementById('plate-edit-id').value;
+				const name = document.getElementById('plate-field-name').value.trim();
+				const category = document.getElementById('plate-field-category').value;
+				const persons = parseInt(document.getElementById('plate-field-persons').value, 10);
+				const board = document.getElementById('plate-field-board').value.trim();
+				const subtitle = document.getElementById('plate-field-subtitle').value.trim();
+				const garnish = document.getElementById('plate-field-garnish').value.trim();
+				const rows = [...document.querySelectorAll('.plate-cheese-editor-row')];
+				if (rows.length === 0) {
+					showToast('Voeg minstens één product toe.');
+					return;
+				}
+				const cheeses = rows.map((r) => {
+					const cName = r.querySelector('.plate-cheese-name').value.trim();
+					const cItemType = r.querySelector('.plate-cheese-item-type').value;
+					const cWeight = Number(r.querySelector('.plate-cheese-weight').value) || 0;
+					const cUnit = r.querySelector('.plate-cheese-unit').value;
+					const cCountRaw = Number(r.querySelector('.plate-cheese-unit-count').value) || 1;
+					let unitCount = 0;
+					let note = '';
+					if (cUnit === 'whole') {
+						unitCount = 1;
+						note = '1 hele';
+					} else if (cUnit === 'half') {
+						unitCount = 0.5;
+						note = '1 halve';
+					} else if (cUnit === 'bag') {
+						unitCount = cCountRaw;
+						note = `${cCountRaw} ${cCountRaw === 1 ? 'zakje' : 'zakjes'}`;
+					} else if (cUnit === 'slices') {
+						unitCount = cCountRaw;
+						note = `${cCountRaw} sneetjes (± ${cWeight} gr)`;
+					}
+					return {
+						name: cName,
+						itemType: cItemType,
+						weight: cWeight,
+						unitType: cUnit,
+						unitCount,
+						note,
+					};
+				});
+				const newObj = {
+					id: existingId || `plate-${Date.now()}`,
+					name,
+					category,
+					subtitle,
+					persons,
+					board,
+					garnish,
+					cheeses,
+				};
+				if (existingId) {
+					const idx = plateList.findIndex((p) => p.id === existingId);
+					if (idx !== -1) plateList[idx] = newObj;
+				} else {
+					plateList.push(newObj);
+				}
+				plateSavePlates();
+				plateClosePlateForm();
+				plateRenderManagePlatters();
+				plateRenderSummary();
+				showToast(`"${name} (${persons}p)" opgeslagen!`);
 			}
 
 			initApp();
