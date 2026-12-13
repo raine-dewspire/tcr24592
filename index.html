@@ -2043,6 +2043,7 @@
 					products,
 					productDefaults,
 					dayMarkerColors,
+					plates: plateList,
 					estimateSettings,
 					updatedAt: new Date().toISOString(),
 				};
@@ -2052,9 +2053,8 @@
 					initialPayload,
 				);
 				const metaAfter =
-					writeMeta && writeMeta.modifiedTime
-						? writeMeta
-						: await fetchDriveFileMeta(token, metaData.id).catch(() => null);
+					(await fetchDriveFileMeta(token, metaData.id).catch(() => null)) ||
+					(writeMeta && writeMeta.modifiedTime ? writeMeta : null);
 				if (metaAfter)
 					saveLastSyncRecord({
 						fileId: metaData.id,
@@ -2120,6 +2120,11 @@
 			// onderling, nooit met de toestelklok.
 			let pushConflictAcknowledged = false;
 			let drivePushQueue = Promise.resolve();
+			// Basislijn ook in het geheugen: als localStorage vol zit en het
+			// record niet bewaard raakt, mag dit toestel zijn eigen laatste
+			// schrijfactie niet bij elke bestelling als "cloud veranderd"
+			// blijven melden.
+			let lastSyncRecordMemory = null;
 
 			function localDataFingerprint() {
 				const json = JSON.stringify({
@@ -2138,30 +2143,41 @@
 			}
 
 			function loadLastSyncRecord(fileId) {
+				let stored = null;
 				try {
 					const raw = localStorage.getItem(STORAGE_LAST_SYNC_KEY);
-					if (!raw) return null;
-					const rec = JSON.parse(raw);
-					if (!rec || rec.fileId !== fileId || !rec.fingerprint) return null;
-					return rec;
-				} catch (e) {
-					return null;
-				}
+					if (raw) {
+						const rec = JSON.parse(raw);
+						if (rec && rec.fileId === fileId && rec.fingerprint)
+							stored = rec;
+					}
+				} catch (e) {}
+				if (
+					lastSyncRecordMemory &&
+					lastSyncRecordMemory.fileId === fileId &&
+					(!stored ||
+						String(lastSyncRecordMemory.syncedAt || '') >=
+							String(stored.syncedAt || ''))
+				)
+					return lastSyncRecordMemory;
+				return stored;
 			}
 
 			function saveLastSyncRecord({ fileId, modifiedTime, version, orderCount, payloadUpdatedAt }) {
+				const rec = {
+					fileId,
+					modifiedTime: modifiedTime || null,
+					version: version || null,
+					orderCount,
+					payloadUpdatedAt: payloadUpdatedAt || null,
+					fingerprint: localDataFingerprint(),
+					syncedAt: new Date().toISOString(),
+				};
+				lastSyncRecordMemory = rec;
 				try {
 					localStorage.setItem(
 						STORAGE_LAST_SYNC_KEY,
-						JSON.stringify({
-							fileId,
-							modifiedTime: modifiedTime || null,
-							version: version || null,
-							orderCount,
-							payloadUpdatedAt: payloadUpdatedAt || null,
-							fingerprint: localDataFingerprint(),
-							syncedAt: new Date().toISOString(),
-						}),
+						JSON.stringify(rec),
 					);
 				} catch (e) {}
 			}
@@ -2333,6 +2349,16 @@
 								cloudPayload && Array.isArray(cloudPayload.orders)
 									? cloudPayload.orders.length
 									: '?';
+							// Staat in de cloud nog exact de payload die dit toestel
+							// zelf als laatste schreef (zelfde updatedAt), dan is de
+							// "verandering" alleen Drive-metadata (modifiedTime/
+							// version uit het schrijfantwoord wijkt soms af van de
+							// metadata daarna) — geen dialoog, gewoon doorschrijven.
+							const isOwnLastWrite =
+								!!cloudPayload &&
+								!!record.payloadUpdatedAt &&
+								cloudPayload.updatedAt === record.payloadUpdatedAt;
+							if (!isOwnLastWrite) {
 							const ok = confirm(
 								'⚠️ De cloud is veranderd sinds dit toestel laatst synchroniseerde.\n\n' +
 									`Cloud: ${cloudCount} bestellingen (laatst gewijzigd ${formatSyncMoment(meta.modifiedTime)})\n` +
@@ -2350,6 +2376,7 @@
 							}
 							const copyName = await copyDriveFileSafety(token, fileId);
 							showToast(`Veiligheidskopie gemaakt in Drive: ${copyName}`);
+							}
 						}
 					}
 					const payload = {
@@ -2362,10 +2389,13 @@
 						updatedAt: new Date().toISOString(),
 					};
 					const writeMeta = await writeDriveFileContent(token, fileId, payload);
+					// Basislijn altijd met verse metadata vastleggen: het
+					// schrijfantwoord kan een afwijkende modifiedTime/version
+					// teruggeven, waardoor de eigen schrijfactie bij de
+					// volgende bestelling als cloudwijziging werd gezien.
 					const metaAfter =
-						writeMeta && writeMeta.modifiedTime
-							? writeMeta
-							: await fetchDriveFileMeta(token, fileId).catch(() => null);
+						(await fetchDriveFileMeta(token, fileId).catch(() => null)) ||
+						(writeMeta && writeMeta.modifiedTime ? writeMeta : null);
 					if (metaAfter)
 						saveLastSyncRecord({
 							fileId,
