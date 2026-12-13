@@ -5215,6 +5215,12 @@
 				if (lower.includes('fondue')) {
 					return 'fondue';
 				}
+				// No Trouble Bubble is een drankje per stuk, geen schotel —
+				// zonder deze uitzondering valt het door 'no trouble' in
+				// kaasplanken en verdwijnt het van beide bestellijsten.
+				if (lower.includes('bubble')) {
+					return 'overige';
+				}
 				if (includesAny(lower, PERSONS_KEYWORDS)) {
 					return 'kaasplanken';
 				}
