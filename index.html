@@ -6147,8 +6147,9 @@
 							entry.hasPieces = true;
 							const unitFraction = item.unitType === 'whole' ? 1 : 0.5;
 							entry.totalWholeUnits += unitFraction * qty;
-							const label = (item.note || '').trim() || (item.unitType === 'whole' ? '1 hele' : '1 halve');
-							entry.pieceBreakdown[label] = (entry.pieceBreakdown[label] || 0) + qty;
+							const parsed = parsePieceNote(item.note, item.unitType);
+							entry.pieceBreakdown[parsed.label] =
+								(entry.pieceBreakdown[parsed.label] || 0) + parsed.units * qty;
 						} else if (item.unitType === 'bag') {
 							entry.hasBags = true;
 							const bagCount = Number(item.unitCount) || 1;
@@ -6217,10 +6218,38 @@
 				return [...groups.values()].sort((a, b) => b.qty - a.qty);
 			}
 
+			// "¼ klein kaasje" -> {label:'klein kaasje', units:0.25};
+			// "1 heel klein kaasje" -> {label:'klein kaasje', units:1};
+			// "2 hele kaasjes" -> {label:'kaasje', units:2}; "½ bol (±288 g)" -> {label:'bol', units:0.5}
+			// Zo tellen kwartjes/halven op tot hele kleine/grote exemplaren.
+			function parsePieceNote(note, unitType) {
+				let s = String(note || '').trim().toLowerCase();
+				if (!s) s = unitType === 'half' ? '1 halve' : '1 hele';
+				s = s.replace(/\(±[^)]*\)/g, '').replace(/\s+van\s+\d+\s*g\b/g, '').trim();
+				let units = 1;
+				const frac = { '¼': 0.25, '½': 0.5, '¾': 0.75 };
+				if (frac[s[0]] !== undefined) {
+					units = frac[s[0]];
+					s = s.slice(1).trim();
+				} else {
+					const m = s.match(/^(\d+(?:[.,]\d+)?)\s+(.+)$/);
+					if (m) { units = Number(m[1].replace(',', '.')) || 1; s = m[2].trim(); }
+				}
+				s = s.replace(/\b(heel|hele|volledig|volledige)\b/g, '').replace(/\s+/g, ' ').trim();
+				s = s.replace(/kaasjes$/, 'kaasje').replace(/roosjes$/, 'roos');
+				if (!s) s = 'hele';
+				return { label: s, units };
+			}
 			function pieceBreakdownText(item) {
+				const fmt = (n) => (Number.isInteger(n) ? `${n}` : n.toFixed(2).replace(/0$/, '').replace('.', ','));
 				const parts = Object.entries(item.pieceBreakdown || {})
 					.sort((a, b) => b[1] - a[1])
-					.map(([label, count]) => `${count}× ${label}`);
+					.map(([label, units]) => {
+						const rounded = Math.round(units * 100) / 100;
+						return Number.isInteger(rounded)
+							? `${rounded}× ${label}`
+							: `${fmt(rounded)}× ${label} → ${Math.ceil(rounded)} bestellen`;
+					});
 				return parts.join(', ');
 			}
 
