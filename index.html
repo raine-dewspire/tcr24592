@@ -91,11 +91,20 @@
 					<button
 						type="button"
 						onclick="handleHeaderSyncClick()"
-						title="Cloud & Backup instellingen"
+						title="Nu synchroniseren met de cloud"
 						id="sync-badge"
 						class="text-xs px-3 py-1 rounded-full bg-amber-900/70 text-amber-200 border border-amber-700 font-semibold hover:bg-amber-800 transition"
 					>
 						● Cloud niet verbonden (klik om in te stellen)
+					</button>
+					<button
+						type="button"
+						onclick="openCloudModal()"
+						title="Cloud & Backup instellingen"
+						aria-label="Cloud & Backup instellingen"
+						class="text-xs px-2.5 py-1 rounded-full bg-stone-800 text-amber-200 border border-stone-700 font-semibold hover:bg-stone-700 transition"
+					>
+						⚙️
 					</button>
 					<span
 						id="total-orders-badge"
@@ -108,47 +117,51 @@
 
 			<!-- Navigation Tabs -->
 			<nav
-				class="max-w-7xl mx-auto px-4 flex gap-1 sm:gap-2 overflow-x-auto border-t border-stone-800 pt-2"
+				class="max-w-7xl mx-auto px-3 sm:px-4 flex gap-1 sm:gap-2 border-t border-stone-800 pt-2"
 			>
 				<button
 					onclick="switchTab('invoeren')"
+					aria-label="Bestelling Invoeren" title="Bestelling Invoeren"
 					id="tab-btn-invoeren"
-					class="tab-btn px-4 py-2.5 text-sm font-semibold rounded-t-lg bg-amber-500 text-stone-950"
+					class="tab-btn flex-1 min-w-0 whitespace-nowrap px-2 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-lg bg-amber-500 text-stone-950"
 				>
-					1. Bestelling Invoeren
+					<span class="sm:hidden text-lg leading-none" aria-hidden="true">📝</span><span class="hidden sm:inline">1. Bestelling Invoeren</span>
 				</button>
 				<button
 					onclick="switchTab('zoeken')"
+					aria-label="Zoeken, Beheren & PDF" title="Zoeken, Beheren & PDF"
 					id="tab-btn-zoeken"
-					class="tab-btn px-4 py-2.5 text-sm font-semibold rounded-t-lg text-stone-300 hover:text-white hover:bg-stone-800"
+					class="tab-btn flex-1 min-w-0 whitespace-nowrap px-2 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-lg text-stone-300 hover:text-white hover:bg-stone-800"
 				>
-					2. Zoeken, Beheren &amp; PDF
+					<span class="sm:hidden text-lg leading-none" aria-hidden="true">🔍</span><span class="hidden sm:inline">2. Zoeken, Beheren &amp; PDF</span>
 				</button>
 				<button
 					onclick="switchTab('statistieken')"
+					aria-label="Statistieken" title="Statistieken"
 					id="tab-btn-statistieken"
-					class="tab-btn px-4 py-2.5 text-sm font-semibold rounded-t-lg text-stone-300 hover:text-white hover:bg-stone-800"
+					class="tab-btn flex-1 min-w-0 whitespace-nowrap px-2 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-lg text-stone-300 hover:text-white hover:bg-stone-800"
 				>
-					3. Statistieken
+					<span class="sm:hidden text-lg leading-none" aria-hidden="true">📊</span><span class="hidden sm:inline">3. Statistieken</span>
 				</button>
 				<button
 					onclick="switchTab('kaasplanken')"
+					aria-label="Kaasplanken" title="Kaasplanken"
 					id="tab-btn-kaasplanken"
-					class="tab-btn px-4 py-2.5 text-sm font-semibold rounded-t-lg text-stone-300 hover:text-white hover:bg-stone-800"
+					class="tab-btn flex-1 min-w-0 whitespace-nowrap px-2 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-lg text-stone-300 hover:text-white hover:bg-stone-800"
 				>
-					4. Kaasplanken
+					<span class="sm:hidden text-lg leading-none" aria-hidden="true">🧀</span><span class="hidden sm:inline">4. Kaasplanken</span>
 				</button>
 			</nav>
 		</header>
 
 		<!-- CLOUD & BACKUP MODAL (opened from header sync button) -->
 		<div id="cloud-modal" class="hidden fixed inset-0 z-50 flex items-start justify-center p-4 bg-stone-900/60 no-print" onclick="if (event.target === this) closeCloudModal()">
-			<div class="bg-stone-50 rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-5 space-y-6" role="dialog" aria-modal="true">
-				<div class="flex items-center justify-between gap-3">
-					<h2 class="sec-title">☁️ Cloud &amp; Backup</h2>
-					<div class="flex gap-2 shrink-0">
-						<button type="button" onclick="syncFromCloud(true)" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-stone-950 font-bold text-sm" title="Haal de nieuwste gegevens op uit de cloud">🔄 Nu synchroniseren</button>
-						<button type="button" onclick="closeCloudModal()" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold text-sm" aria-label="Sluiten">✕ Sluiten</button>
+			<div class="bg-stone-50 rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-4 sm:p-5 space-y-6" role="dialog" aria-modal="true">
+				<div class="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between">
+					<h2 class="sec-title whitespace-nowrap">☁️ Cloud &amp; Backup</h2>
+					<div class="flex gap-2 w-full sm:w-auto">
+						<button type="button" onclick="syncFromCloud(true)" class="flex-1 sm:flex-none px-3 py-2 sm:py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-stone-950 font-bold text-sm text-center" title="Haal de nieuwste gegevens op uit de cloud">🔄 Nu synchroniseren</button>
+						<button type="button" onclick="closeCloudModal()" class="px-3 py-2 sm:py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold text-sm" aria-label="Sluiten">✕ Sluiten</button>
 					</div>
 				</div>
 <!-- Cloud Connection Card -->
@@ -189,13 +202,13 @@
 								class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm font-semibold"
 							>
 								<option value="google_drive">
-									Google Drive (gedeeld JSON-bestand in Drive)
+									Google Drive
 								</option>
 								<option value="apps_script">
-									Google Apps Script Web App (/exec)
+									Google Apps Script
 								</option>
 								<option value="custom_rest">
-									Eigen REST API / MongoDB Backend URL
+									Eigen REST API
 								</option>
 							</select>
 						</div>
@@ -209,7 +222,7 @@
 							<input
 								type="text"
 								id="cloud-url-input"
-								placeholder="Bijv. 1234567890-abc.apps.googleusercontent.com"
+								placeholder="Bijv. 1234-abc.apps.googleusercontent.com"
 								class="w-full rounded-xl border border-stone-300 px-3.5 py-2 text-sm font-mono"
 							/>
 						</div>
@@ -233,13 +246,12 @@
 							<div>
 								<label
 									class="lbl"
-									>Google Drive File ID (optioneel,
-									automatisch bij aanmaken)</label
+									>Google Drive File ID (optioneel)</label
 								>
 								<input
 									type="text"
 									id="drive-fileid-input"
-									placeholder="Wordt automatisch ingevuld of gevonden op naam"
+									placeholder="Automatisch ingevuld"
 									class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm font-mono"
 								/>
 							</div>
@@ -307,25 +319,25 @@
 						</p>
 					</div>
 
-					<div class="flex flex-wrap gap-2.5 pt-1">
+					<div class="flex flex-col sm:flex-row flex-wrap gap-2.5 pt-1">
 						<button
 							type="button"
 							onclick="saveAndConnectCloud()"
-							class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm"
+							class="w-full sm:w-auto px-4 py-2.5 sm:py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm"
 						>
 							💾 Opslaan &amp; Verbinden
 						</button>
 						<button
 							type="button"
 							onclick="syncFromCloud(true)"
-							class="px-4 py-2 rounded-xl bg-stone-800 hover:bg-stone-900 text-white font-bold text-sm"
+							class="w-full sm:w-auto px-4 py-2.5 sm:py-2 rounded-xl bg-stone-800 hover:bg-stone-900 text-white font-bold text-sm"
 						>
 							🔄 Nu ophalen uit Cloud / Drive
 						</button>
 						<button
 							type="button"
 							onclick="pushAllToCloud(true)"
-							class="px-4 py-2 rounded-xl border border-stone-300 hover:bg-stone-100 text-stone-700 font-semibold text-sm"
+							class="w-full sm:w-auto px-4 py-2.5 sm:py-2 rounded-xl border border-stone-300 hover:bg-stone-100 text-stone-700 font-semibold text-sm"
 						>
 							⬆️ Alles nu naar Cloud / Drive schrijven
 						</button>
@@ -345,16 +357,16 @@
 							tijdelijke verbindingsonderbreking verder kunt
 							werken.
 						</p>
-						<div class="flex flex-wrap gap-3">
+						<div class="flex flex-col sm:flex-row flex-wrap gap-3">
 							<button
 								type="button"
 								onclick="exportBackupJSON()"
-								class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm"
+								class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm"
 							>
 								⬇️ Download Backup (.json)
 							</button>
 							<label
-								class="px-4 py-2.5 rounded-xl bg-stone-800 hover:bg-stone-900 text-white font-bold text-sm cursor-pointer"
+								class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-stone-800 hover:bg-stone-900 text-white font-bold text-sm cursor-pointer text-center"
 							>
 								⬆️ Herstel Backup (.json)
 								<input
@@ -482,7 +494,7 @@
 								</div>
 								<div
 									id="page-grid"
-									class="grid grid-cols-10 gap-1"
+									class="grid grid-cols-5 sm:grid-cols-10 gap-1.5 sm:gap-1"
 								></div>
 							</div>
 						</div>
@@ -570,8 +582,8 @@
 									type="text"
 									id="product-search"
 									oninput="renderProductButtons()"
-									placeholder="Zoek product (bijv. fondue, raclette, kaaskroket, truffel...)"
-									class="w-full rounded-xl border border-stone-300 pl-3.5 pr-9 py-2.5 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none"
+									placeholder="Zoek product (bv. fondue, raclette...)"
+									class="w-full rounded-xl border border-stone-300 pl-3.5 pr-11 py-2.5 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none"
 								/>
 								<button
 									type="button"
@@ -589,7 +601,7 @@
 
 							<div
 								id="product-chips"
-								class="max-h-56 overflow-y-auto flex flex-wrap gap-1.5 p-2 bg-stone-50 rounded-xl border border-stone-200"
+								class="flex flex-wrap gap-1.5 p-2 bg-stone-50 rounded-xl border border-stone-200"
 							></div>
 						</div>
 
@@ -629,14 +641,14 @@
 								<button
 									type="button"
 									onclick="resetFormKeepBook()"
-									class="px-4 py-2.5 rounded-xl border border-stone-300 text-stone-700 text-sm font-semibold hover:bg-stone-100"
+									class="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-stone-300 text-stone-700 text-sm font-semibold hover:bg-stone-100"
 								>
 									Formulier leegmaken
 								</button>
 								<button
 									type="button"
 									onclick="saveCurrentOrder()"
-									class="px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-stone-950 font-extrabold text-sm shadow-md"
+									class="w-full sm:w-auto px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-stone-950 font-extrabold text-sm shadow-md"
 								>
 									💾 Bestelling Opslaan &amp; Volgende Pagina
 								</button>
@@ -651,12 +663,12 @@
 						<div
 							class="space-y-2 bg-stone-50 p-3 rounded-xl border border-stone-200"
 						>
-							<div class="flex gap-2">
+							<div class="flex flex-wrap gap-2">
 								<input
 									type="text"
 									id="new-product-name"
 									placeholder="Nieuw product toevoegen..."
-									class="flex-1 rounded-xl border border-stone-300 px-3.5 py-2 text-sm bg-white"
+									class="flex-1 min-w-0 rounded-xl border border-stone-300 px-3.5 py-2 text-sm bg-white"
 								/>
 								<button
 									type="button"
@@ -766,19 +778,19 @@
 						</div>
 
 						<div
-							class="md:col-span-4 flex flex-wrap gap-2 justify-end"
+							class="md:col-span-4 flex flex-col sm:flex-row flex-wrap gap-2 sm:justify-end"
 						>
 							<button
 								type="button"
 								onclick="downloadSortedPDF('search-date')"
-								class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm shadow-sm flex items-center gap-1.5"
+								class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm shadow-sm flex items-center justify-center sm:justify-start gap-1.5"
 							>
 								📄 Download Pakbonnen PDF (A1 → E50)
 							</button>
 							<button
 								type="button"
 								onclick="downloadProductionListPDF()"
-								class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm shadow-sm"
+								class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm shadow-sm"
 							>
 								📄 Download Productielijst PDF
 							</button>
@@ -807,7 +819,7 @@
 							Alles hieronder telt over alle afhaaldatums samen — geen datumfilter meer.
 						</p>
 					</div>
-					<button type="button" onclick="renderStatistics()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-stone-950 font-bold text-xs shadow-sm">
+					<button type="button" onclick="renderStatistics()" class="w-full sm:w-auto px-3.5 py-2.5 sm:py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-stone-950 font-bold text-xs shadow-sm">
 						🔄 Vernieuwen
 					</button>
 				</div>
@@ -865,13 +877,13 @@
 					</div>
 					<div id="stat-top-day" class="mt-4 rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 text-sm text-amber-950">Nog geen bestellingen — geen topdag.</div>
 					<div class="overflow-x-auto mt-4">
-						<table class="w-full text-sm">
+						<table class="w-full text-xs sm:text-sm">
 							<thead>
 								<tr class="text-left text-[11px] uppercase tracking-wider text-stone-400 border-b border-stone-200">
-									<th class="py-2 pr-3 font-bold">Afhaaldatum</th>
-									<th class="py-2 pr-3 font-bold text-right">Bestellingen</th>
-									<th class="py-2 pr-3 font-bold text-right">Personen</th>
-									<th class="py-2 font-bold text-right">Stuks</th>
+									<th class="py-2 pr-2 sm:pr-3 font-bold whitespace-nowrap"><span class="sm:hidden">Datum</span><span class="hidden sm:inline">Afhaaldatum</span></th>
+									<th class="py-2 pr-2 sm:pr-3 font-bold text-right whitespace-nowrap"><span class="sm:hidden">Best.</span><span class="hidden sm:inline">Bestellingen</span></th>
+									<th class="py-2 pr-2 sm:pr-3 font-bold text-right whitespace-nowrap"><span class="sm:hidden">Pers.</span><span class="hidden sm:inline">Personen</span></th>
+									<th class="py-2 pr-2 sm:pr-3 font-bold text-right whitespace-nowrap">Stuks</th>
 								</tr>
 							</thead>
 							<tbody id="stat-day-table"></tbody>
@@ -890,7 +902,8 @@
 						<h3 class="sec-title">🧀 Verdeling personen per categorie</h3>
 						<p class="text-xs text-stone-500 mb-4">Som van alle ingevulde aantallen personen per categorie.</p>
 						<div id="stat-category-cards" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
-						<p id="stat-raclette-kg" class="mt-3 text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">Geschatte raclettekaas: 0,0 kg</p>
+						<p id="stat-fondue-kg" class="mt-3 text-xs font-semibold text-yellow-900 bg-yellow-50 border border-yellow-200 rounded-xl px-3 py-2">Geschatte fonduekaas: 0,0 kg</p>
+						<p id="stat-raclette-kg" class="mt-2 text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">Geschatte raclettekaas: 0,0 kg</p>
 						<div id="stat-devices" class="mt-3 text-sm text-stone-700"></div>
 					</div>
 				</div>
@@ -969,18 +982,18 @@
 								én het aantal personen overeenkomt met een variant van die schotel.
 							</p>
 						</div>
-						<div class="flex flex-wrap gap-2">
+						<div class="flex flex-col sm:flex-row flex-wrap gap-2 w-full sm:w-auto">
 							<button
 								type="button"
 								onclick="plateRenderTab()"
-								class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-stone-950 font-bold text-xs shadow-sm"
+								class="w-full sm:w-auto px-3.5 py-2.5 sm:py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-stone-950 font-bold text-xs shadow-sm"
 							>
 								🔄 Vernieuwen
 							</button>
 							<button
 								type="button"
 								onclick="plateDownloadShoppingListPDF()"
-								class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs shadow-sm"
+								class="w-full sm:w-auto px-3.5 py-2.5 sm:py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs shadow-sm"
 							>
 								📄 Download Bestellijst PDF
 							</button>
@@ -1008,6 +1021,32 @@
 							<button type="button" onclick="plateSetWasteBuffer(0)" id="plate-waste-btn-0" class="px-2.5 py-1 rounded-md bg-amber-600 text-white transition">0%</button>
 							<button type="button" onclick="plateSetWasteBuffer(5)" id="plate-waste-btn-5" class="px-2.5 py-1 rounded-md text-stone-600 hover:text-stone-900 transition">+5%</button>
 							<button type="button" onclick="plateSetWasteBuffer(10)" id="plate-waste-btn-10" class="px-2.5 py-1 rounded-md text-stone-600 hover:text-stone-900 transition">+10%</button>
+						</div>
+					</div>
+					<div class="flex flex-wrap items-end justify-between gap-2 mt-3">
+						<span class="text-xs font-semibold text-stone-700">Schattingen fondue &amp; raclette: <span class="text-stone-500">(voor Statistieken &amp; Bestellijst PDF)</span></span>
+						<div class="flex flex-wrap items-end gap-2 text-[11px] text-stone-500">
+							<label class="flex flex-col gap-0.5">Fondue g/p.p.
+								<input id="est-fondue-grams" type="number" min="1" step="10" inputmode="numeric" onchange="updateEstimateSetting('fondueGramsPerPerson', this.value)" class="w-20 border border-stone-300 rounded-lg px-2 py-1 text-sm text-stone-800" />
+							</label>
+							<label class="flex flex-col gap-0.5">Halfbol kg
+								<input id="est-halfbol-kg" type="number" min="0.1" step="0.05" inputmode="decimal" onchange="updateEstimateSetting('halfbolKg', this.value)" class="w-20 border border-stone-300 rounded-lg px-2 py-1 text-sm text-stone-800" />
+							</label>
+							<label class="flex flex-col gap-0.5">Kwartbol kg
+								<input id="est-kwartbol-kg" type="number" min="0.1" step="0.05" inputmode="decimal" onchange="updateEstimateSetting('kwartbolKg', this.value)" class="w-20 border border-stone-300 rounded-lg px-2 py-1 text-sm text-stone-800" />
+							</label>
+						</div>
+					</div>
+					<div class="flex flex-wrap items-center justify-between gap-2 mt-3">
+						<span class="text-xs font-semibold text-stone-700">Bestellijst periode: <span class="text-stone-500">(leeg = alle bestellingen)</span></span>
+						<div class="flex flex-wrap items-center gap-2 text-xs text-stone-500">
+							<label class="flex items-center gap-1.5">van
+								<input id="plate-from-date" type="date" onchange="plateRenderTab()" class="border border-stone-300 rounded-lg px-2 py-1 text-sm text-stone-800" />
+							</label>
+							<label class="flex items-center gap-1.5">t.e.m.
+								<input id="plate-until-date" type="date" onchange="plateRenderTab()" class="border border-stone-300 rounded-lg px-2 py-1 text-sm text-stone-800" />
+							</label>
+							<button type="button" onclick="document.getElementById('plate-from-date').value=''; document.getElementById('plate-until-date').value=''; plateRenderTab();" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700">Alles</button>
 						</div>
 					</div>
 				</div>
@@ -1047,9 +1086,10 @@
 					<div id="plate-summary-unmatched-section" class="card hidden border-2 border-red-200">
 						<h3 class="sec-title text-red-800 mb-1">⚠️ Niet gekoppeld aan een schotelvariant</h3>
 						<p class="text-xs text-stone-500 mb-3">
-							Deze bestelregels hebben wel een schotelnaam, maar geen variant voor dit
-							aantal personen. Pas het aantal personen in de bestelling aan, of voeg
-							een variant met dit aantal personen toe bij het beheren van de schotels hieronder.
+							Deze planken/schotels tellen nog niet mee in de totalen en de
+							Bestellijst hierboven: er is nog geen recept voor, of geen variant voor
+							dit aantal personen. Voeg het recept/de variant toe bij het beheren van
+							de schotels hieronder en ze tellen meteen mee.
 						</p>
 						<ul id="plate-summary-unmatched-list" class="space-y-1.5 text-sm"></ul>
 					</div>
@@ -1062,8 +1102,8 @@
 							<h2 class="sec-title">Kaasplanken &amp; Vleesschotels Beheren</h2>
 							<p class="text-xs text-stone-500 mt-1">Voeg nieuwe schotels toe of maak extra persoonsvarianten. Schotels worden mee opgeslagen in dezelfde back-up en Google Drive JSON als de bestellingen.</p>
 						</div>
-						<div class="flex flex-wrap items-center gap-2 shrink-0">
-							<button type="button" onclick="plateOpenNewPlateForm()" class="px-4 py-2.5 bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs rounded-xl transition shadow-sm">
+						<div class="flex flex-wrap items-center gap-2 shrink-0 w-full sm:w-auto">
+							<button type="button" onclick="plateOpenNewPlateForm()" class="w-full sm:w-auto px-4 py-2.5 bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs rounded-xl transition shadow-sm">
 								+ Nieuwe Schotel / Variant
 							</button>
 						</div>
@@ -1271,6 +1311,8 @@
 			const STORAGE_PRODUCT_DEFAULTS_KEY =
 				'cheese_rebel_product_defaults_2026_cloud_v1';
 			const STORAGE_PLATES_KEY = 'cheese_rebel_plates_2026_cloud_v1';
+			const STORAGE_ESTIMATE_SETTINGS_KEY = 'cheese_rebel_estimate_settings_v1';
+			const STORAGE_LAST_SYNC_KEY = 'cheese_rebel_last_sync_v1';
 			let productDefaults = {};
 
 			const FLUO_PALETTE = [
@@ -1530,13 +1572,13 @@
 					: `background-color:#1c1917; color:#fbbf24; border-color:#1c1917;`;
 				const swatches = FLUO_PALETTE.map((c) => {
 					const isSel = selectedId === c.id;
-					return `<button type="button" title="${c.label}" aria-label="${c.label}" aria-pressed="${isSel}" onclick="setMarkerForSelectedDate('${c.id}')" class="w-7 h-7 rounded-full border-2 shrink-0 flex items-center justify-center text-[11px] font-extrabold ${isSel ? 'ring-2 ring-stone-900 ring-offset-2' : ''}" style="background-color:${c.hex}; border-color:${c.border}; color:${c.text};">${isSel ? '✓' : ''}</button>`;
+					return `<button type="button" title="${c.label}" aria-label="${c.label}" aria-pressed="${isSel}" onclick="setMarkerForSelectedDate('${c.id}')" class="w-10 h-10 sm:w-7 sm:h-7 rounded-full border-2 shrink-0 flex items-center justify-center text-[11px] font-extrabold ${isSel ? 'ring-2 ring-stone-900 ring-offset-2' : ''}" style="background-color:${c.hex}; border-color:${c.border}; color:${c.text};">${isSel ? '✓' : ''}</button>`;
 				}).join('');
 				container.innerHTML = `
 					<span class="inline-block px-2.5 py-1 rounded font-mono font-extrabold text-xs border" style="${previewStyle}">A1 • ${activeColor ? activeColor.label : 'Standaard'}</span>
-					<span class="text-[11px] text-stone-500">${formatDisplayDate(isoDate)} • ${count} pakbon${count === 1 ? '' : 'nen'}</span>
+					<span class="text-[11px] text-stone-500">${escapeHtml(formatDisplayDate(isoDate))} • ${count} pakbon${count === 1 ? '' : 'nen'}</span>
 					${swatches}
-					<button type="button" onclick="setMarkerForSelectedDate('')" class="px-2.5 py-1.5 rounded-lg border border-stone-300 bg-white text-xs font-semibold text-stone-600 hover:bg-stone-100 ${!selectedId ? 'ring-2 ring-stone-900 ring-offset-1' : ''}">Geen kleur</button>
+					<button type="button" onclick="setMarkerForSelectedDate('')" class="px-2.5 py-2 sm:py-1.5 rounded-lg border border-stone-300 bg-white text-xs font-semibold text-stone-600 hover:bg-stone-100 ${!selectedId ? 'ring-2 ring-stone-900 ring-offset-1' : ''}">Geen kleur</button>
 				`;
 			}
 
@@ -1564,12 +1606,12 @@
 			let isSyncing = false;
 
 			function initApp() {
-				orders = loadJson(STORAGE_ORDERS_KEY, []);
+				orders = normalizeOrders(loadJson(STORAGE_ORDERS_KEY, []));
 
 				products = loadJson(STORAGE_PRODUCTS_KEY, [...DEFAULT_PRODUCTS]);
 				const savedPlates = loadJson(STORAGE_PLATES_KEY, null);
 				plateList = Array.isArray(savedPlates)
-					? savedPlates.map(plateNormalizePlate)
+					? normalizePlates(savedPlates)
 					: JSON.parse(JSON.stringify(PLATE_DEFAULT_PLATES));
 				productDefaults = loadJson(STORAGE_PRODUCT_DEFAULTS_KEY, {});
 				if (
@@ -1608,6 +1650,7 @@
 				renderDraftItems();
 				updateBadges();
 				loadDayMarkerColors();
+				loadEstimateSettings();
 				renderCatalogList();
 				renderDayMarkerColorsUI();
 
@@ -1706,11 +1749,25 @@
 			});
 
 			function handleHeaderSyncClick() {
-				// The header pill always opens the Cloud & Backup popup.
-				// Syncing itself is a button inside the popup ("Nu ophalen"
-				// / "Alles nu schrijven"), so tapping the pill never jumps
-				// straight to the Google login screen anymore.
-				openCloudModal();
+				// The status pill ONLY syncs — it never opens the settings
+				// popup. That popup lives behind the ⚙️ button next to the
+				// pill. (The old code called syncFromCloud() here, and
+				// syncFromCloud() itself opens the popup when no cloud is
+				// configured, so the pill still opened the popup.)
+				if (!cloudConfig.urlOrClientId) {
+					showToast(
+						'Nog geen cloud ingesteld — tik op het ⚙️-tandwiel naast de knop om de cloud in te stellen.',
+					);
+					return;
+				}
+				if (
+					cloudConfig.mode === 'google_drive' &&
+					(!driveAccessToken || Date.now() >= driveTokenExpiry)
+				) {
+					requestGoogleDriveTokenAndSync(true);
+					return;
+				}
+				syncFromCloud(true);
 			}
 
 			function getConfiguredSessionMinutes() {
@@ -1981,13 +2038,31 @@
 					JSON.stringify(cloudConfig),
 				);
 
-				await writeDriveFileContent(token, metaData.id, {
+				const initialPayload = {
 					orders,
 					products,
 					productDefaults,
 					dayMarkerColors,
+					estimateSettings,
 					updatedAt: new Date().toISOString(),
-				});
+				};
+				const writeMeta = await writeDriveFileContent(
+					token,
+					metaData.id,
+					initialPayload,
+				);
+				const metaAfter =
+					writeMeta && writeMeta.modifiedTime
+						? writeMeta
+						: await fetchDriveFileMeta(token, metaData.id).catch(() => null);
+				if (metaAfter)
+					saveLastSyncRecord({
+						fileId: metaData.id,
+						modifiedTime: metaAfter.modifiedTime,
+						version: metaAfter.version,
+						orderCount: orders.length,
+						payloadUpdatedAt: initialPayload.updatedAt,
+					});
 				return metaData.id;
 			}
 
@@ -2010,7 +2085,7 @@
 
 			async function writeDriveFileContent(token, fileId, payloadObj) {
 				const res = await fetch(
-					`https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(fileId)}?uploadType=media`,
+					`https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(fileId)}?uploadType=media&fields=modifiedTime,version`,
 					{
 						method: 'PATCH',
 						headers: {
@@ -2024,8 +2099,292 @@
 					throw new Error(
 						`Drive bestand opslaan mislukt (${res.status})`,
 					);
+				try {
+					return await res.json();
+				} catch (e) {
+					return null;
+				}
 			}
 
+			// --- Sync-conflictbescherming (alleen Google Drive) ---
+			// De hele dataset is één JSON-bestand op Drive; zonder controle wint
+			// de laatste schrijver en kan een tweede toestel nieuwere gegevens
+			// stil overschrijven. Daarom onthoudt elk toestel lokaal wat het
+			// laatst zag (Drive modifiedTime/version + vingerafdruk van de
+			// lokale gegevens). Wijzigde de cloud sindsdien, dan vraagt een
+			// push eerst bevestiging en maakt hij een veiligheidskopie in
+			// Drive; heeft dit toestel ongesynchroniseerde wijzigingen, dan
+			// vraagt een pull eerst bevestiging en downloadt hij een backup.
+			// Geen record (eerste sync / nieuw bestand) = geen dialoog, alleen
+			// de basislijn vastleggen. Vergelijken gebeurt met Drive-tijden
+			// onderling, nooit met de toestelklok.
+			let pushConflictAcknowledged = false;
+			let drivePushQueue = Promise.resolve();
+
+			function localDataFingerprint() {
+				const json = JSON.stringify({
+					orders,
+					products,
+					productDefaults,
+					dayMarkerColors,
+					plates: plateList,
+					estimateSettings,
+				});
+				let hash = 5381;
+				for (let i = 0; i < json.length; i++) {
+					hash = ((hash << 5) + hash + json.charCodeAt(i)) | 0;
+				}
+				return `${(hash >>> 0).toString(36)}:${json.length}`;
+			}
+
+			function loadLastSyncRecord(fileId) {
+				try {
+					const raw = localStorage.getItem(STORAGE_LAST_SYNC_KEY);
+					if (!raw) return null;
+					const rec = JSON.parse(raw);
+					if (!rec || rec.fileId !== fileId || !rec.fingerprint) return null;
+					return rec;
+				} catch (e) {
+					return null;
+				}
+			}
+
+			function saveLastSyncRecord({ fileId, modifiedTime, version, orderCount, payloadUpdatedAt }) {
+				try {
+					localStorage.setItem(
+						STORAGE_LAST_SYNC_KEY,
+						JSON.stringify({
+							fileId,
+							modifiedTime: modifiedTime || null,
+							version: version || null,
+							orderCount,
+							payloadUpdatedAt: payloadUpdatedAt || null,
+							fingerprint: localDataFingerprint(),
+							syncedAt: new Date().toISOString(),
+						}),
+					);
+				} catch (e) {}
+			}
+
+			async function fetchDriveFileMeta(token, fileId) {
+				const res = await fetch(
+					`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?fields=modifiedTime,version,name`,
+					{ headers: { Authorization: `Bearer ${token}` } },
+				);
+				if (!res.ok)
+					throw new Error(`Drive metadata lezen mislukt (${res.status})`);
+				return res.json();
+			}
+
+			function cloudChangedSinceLastSync(meta, record) {
+				if (!meta || !record) return false;
+				if (
+					record.version != null &&
+					meta.version != null &&
+					String(meta.version) !== String(record.version)
+				)
+					return true;
+				if (meta.modifiedTime && record.modifiedTime)
+					return Date.parse(meta.modifiedTime) > Date.parse(record.modifiedTime);
+				return false;
+			}
+
+			function formatSyncMoment(iso) {
+				const d = new Date(iso);
+				if (Number.isNaN(d.getTime())) return iso || 'onbekend';
+				return d.toLocaleString('nl-BE', {
+					dateStyle: 'short',
+					timeStyle: 'short',
+				});
+			}
+
+			async function copyDriveFileSafety(token, fileId) {
+				const now = new Date();
+				const pad = (n) => String(n).padStart(2, '0');
+				const name = `cheese_rebel_voor-sync_${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}.json`;
+				const res = await fetch(
+					`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}/copy`,
+					{
+						method: 'POST',
+						headers: {
+							Authorization: `Bearer ${token}`,
+							'Content-Type': 'application/json',
+						},
+						body: JSON.stringify({ name }),
+					},
+				);
+				if (!res.ok) {
+					const err = new Error(
+						`Veiligheidskopie in Drive mislukt (${res.status}) — cloud NIET overschreven.`,
+					);
+					err.safetyCopyFailed = true;
+					throw err;
+				}
+				return name;
+			}
+
+			// Pull met bescherming: alleen vragen als dit toestel wijzigingen
+			// heeft die nog niet in de cloud staan (een pull zou die wissen).
+			// Alleen de cloud veranderd = stil ophalen, zoals vroeger.
+			async function pullFromDriveProtected() {
+				const { token, fileId } = await getDriveFile();
+				const record = loadLastSyncRecord(fileId);
+				let meta = null;
+				if (record)
+					meta = await fetchDriveFileMeta(token, fileId).catch(() => null);
+				const payload = await readDriveFileContent(token, fileId);
+				if (record && localDataFingerprint() !== record.fingerprint) {
+					const cloudChanged = meta
+						? cloudChangedSinceLastSync(meta, record)
+						: false;
+					const cloudCount = Array.isArray(payload.orders)
+						? payload.orders.length
+						: '?';
+					const cloudWhen =
+						meta && meta.modifiedTime
+							? formatSyncMoment(meta.modifiedTime)
+							: 'onbekend';
+					const intro = cloudChanged
+						? '⚠️ Zowel dit toestel als de cloud zijn veranderd sinds de laatste synchronisatie.'
+						: '⚠️ Dit toestel heeft wijzigingen die nog niet in de cloud staan.';
+					const ok = confirm(
+						`${intro}\n\n` +
+							`Dit toestel: ${orders.length} bestellingen\n` +
+							`Cloud: ${cloudCount} bestellingen (laatst gewijzigd ${cloudWhen})\n\n` +
+							'OK = lokale gegevens vervangen door de cloud (er wordt eerst automatisch een backup van dit toestel gedownload).\n' +
+							'Annuleren = lokale gegevens behouden en niet synchroniseren.',
+					);
+					if (!ok) {
+						setSyncVisual('error', 'Sync afgebroken — lokale gegevens behouden');
+						showToast(
+							'Synchronisatie afgebroken — lokale gegevens behouden. Schrijf ze eerst naar de cloud via ⚙️ als je ze wilt bewaren.',
+						);
+						return false;
+					}
+					exportBackupJSON('voor-sync');
+				}
+				if (Array.isArray(payload.orders))
+					orders = normalizeOrders(payload.orders);
+				if (
+					Array.isArray(payload.products) &&
+					payload.products.length > 0
+				)
+					products = payload.products;
+				if (
+					payload.productDefaults &&
+					typeof payload.productDefaults === 'object'
+				) {
+					productDefaults = payload.productDefaults;
+				}
+				if (
+					payload.dayMarkerColors &&
+					typeof payload.dayMarkerColors === 'object'
+				) {
+					dayMarkerColors = payload.dayMarkerColors;
+					saveDayMarkerColorsLocal();
+				}
+				if (payload.estimateSettings && typeof payload.estimateSettings === 'object') {
+					estimateSettings = normalizeEstimateSettings(payload.estimateSettings);
+					saveEstimateSettingsLocal();
+				}
+				if (Array.isArray(payload.plates)) {
+					plateList = normalizePlates(payload.plates);
+				}
+				persistLocal();
+				renderProductButtons();
+				renderCatalogList();
+				if (!meta)
+					meta = await fetchDriveFileMeta(token, fileId).catch(() => null);
+				if (meta)
+					saveLastSyncRecord({
+						fileId,
+						modifiedTime: meta.modifiedTime,
+						version: meta.version,
+						orderCount: orders.length,
+						payloadUpdatedAt: payload.updatedAt || null,
+					});
+				pushConflictAcknowledged = false;
+				return true;
+			}
+
+			// Push met bescherming: wijzigde de cloud sinds dit toestel laatst
+			// synchroniseerde, dan eerst vragen en een veiligheidskopie in
+			// Drive maken vóór het overschrijven. Automatische pushes (na elke
+			// wijziging) vragen maar één keer; na Annuleren stoppen ze stil
+			// met schrijven tot er weer gesynchroniseerd is, in plaats van na
+			// elke bestelling opnieuw een dialoog te tonen.
+			async function pushToDriveProtected(showFeedback) {
+				setSyncVisual('syncing', 'Naar cloud schrijven...');
+				try {
+					const { token, fileId } = await getDriveFile();
+					const record = loadLastSyncRecord(fileId);
+					if (record) {
+						const meta = await fetchDriveFileMeta(token, fileId);
+						if (cloudChangedSinceLastSync(meta, record)) {
+							if (!showFeedback && pushConflictAcknowledged) {
+								setSyncVisual('error', 'Cloud is nieuwer — synchroniseer eerst');
+								return;
+							}
+							const cloudPayload = await readDriveFileContent(
+								token,
+								fileId,
+							).catch(() => null);
+							const cloudCount =
+								cloudPayload && Array.isArray(cloudPayload.orders)
+									? cloudPayload.orders.length
+									: '?';
+							const ok = confirm(
+								'⚠️ De cloud is veranderd sinds dit toestel laatst synchroniseerde.\n\n' +
+									`Cloud: ${cloudCount} bestellingen (laatst gewijzigd ${formatSyncMoment(meta.modifiedTime)})\n` +
+									`Dit toestel: ${orders.length} bestellingen\n\n` +
+									'OK = cloud overschrijven met dit toestel (er wordt eerst een veiligheidskopie in Drive gemaakt).\n' +
+									'Annuleren = niet opslaan; synchroniseer eerst om de cloudgegevens op te halen.',
+							);
+							if (!ok) {
+								pushConflictAcknowledged = true;
+								setSyncVisual('error', 'Cloud is nieuwer — synchroniseer eerst');
+								showToast(
+									'Niet opgeslagen naar cloud — synchroniseer eerst om de nieuwste gegevens op te halen.',
+								);
+								return;
+							}
+							const copyName = await copyDriveFileSafety(token, fileId);
+							showToast(`Veiligheidskopie gemaakt in Drive: ${copyName}`);
+						}
+					}
+					const payload = {
+						orders,
+						products,
+						productDefaults,
+						dayMarkerColors,
+						plates: plateList,
+						estimateSettings,
+						updatedAt: new Date().toISOString(),
+					};
+					const writeMeta = await writeDriveFileContent(token, fileId, payload);
+					const metaAfter =
+						writeMeta && writeMeta.modifiedTime
+							? writeMeta
+							: await fetchDriveFileMeta(token, fileId).catch(() => null);
+					if (metaAfter)
+						saveLastSyncRecord({
+							fileId,
+							modifiedTime: metaAfter.modifiedTime,
+							version: metaAfter.version,
+							orderCount: orders.length,
+							payloadUpdatedAt: payload.updatedAt,
+						});
+					pushConflictAcknowledged = false;
+					setSyncVisual('ok', `Online opgeslagen (${nowTimeStr()})`);
+					if (showFeedback)
+						showToast('Alle gegevens zijn online weggeschreven.');
+				} catch (err) {
+					console.error(err);
+					setSyncVisual('error', 'Schrijven naar cloud mislukt');
+					if (showFeedback || (err && err.safetyCopyFailed))
+						showToast(`Opslaan in cloud mislukt: ${err.message}`);
+				}
+			}
 			async function syncFromCloud(showFeedback = false) {
 				if (!cloudConfig.urlOrClientId) {
 					openCloudModal();
@@ -2037,37 +2396,8 @@
 
 				try {
 					if (cloudConfig.mode === 'google_drive') {
-						const { token, fileId } = await getDriveFile();
-						const payload = await readDriveFileContent(
-							token,
-							fileId,
-						);
-						if (Array.isArray(payload.orders))
-							orders = payload.orders;
-						if (
-							Array.isArray(payload.products) &&
-							payload.products.length > 0
-						)
-							products = payload.products;
-						if (
-							payload.productDefaults &&
-							typeof payload.productDefaults === 'object'
-						) {
-							productDefaults = payload.productDefaults;
-						}
-						if (
-							payload.dayMarkerColors &&
-							typeof payload.dayMarkerColors === 'object'
-						) {
-							dayMarkerColors = payload.dayMarkerColors;
-							saveDayMarkerColorsLocal();
-						}
-						if (Array.isArray(payload.plates)) {
-							plateList = payload.plates.map(plateNormalizePlate);
-						}
-						persistLocal();
-						renderProductButtons();
-						renderCatalogList();
+						const applied = await pullFromDriveProtected();
+						if (!applied) return; // conflict: lokale gegevens behouden
 					} else if (cloudConfig.mode === 'apps_script') {
 						const sep = cloudConfig.urlOrClientId.includes('?')
 							? '&'
@@ -2077,7 +2407,7 @@
 						const data = await res.json();
 						if (data.status && data.status !== 'ok')
 							throw new Error(data.message || 'Apps Script fout');
-						if (Array.isArray(data.orders)) orders = data.orders;
+						if (Array.isArray(data.orders)) orders = normalizeOrders(data.orders);
 						persistLocal();
 					} else {
 						const headers = jsonAuthHeaders();
@@ -2092,7 +2422,9 @@
 							: Array.isArray(data)
 								? data
 								: [];
-						orders = list.map((d) => ({ ...d, id: d.id || d._id }));
+						orders = normalizeOrders(
+							list.map((d) => ({ ...d, id: d.id || d._id })),
+						);
 						persistLocal();
 					}
 
@@ -2123,19 +2455,17 @@
 						);
 					return;
 				}
+				if (cloudConfig.mode === 'google_drive') {
+					// Serialiseren: automatische pushes na snelle opeenvolgende
+					// wijzigingen mogen elkaar (en de basislijn) niet inhalen.
+					const task = () => pushToDriveProtected(showFeedback);
+					drivePushQueue = drivePushQueue.then(task, task);
+					await drivePushQueue;
+					return;
+				}
 				setSyncVisual('syncing', 'Naar cloud schrijven...');
 				try {
-					if (cloudConfig.mode === 'google_drive') {
-						const { token, fileId } = await getDriveFile();
-						await writeDriveFileContent(token, fileId, {
-							orders,
-							products,
-							productDefaults,
-							dayMarkerColors,
-							plates: plateList,
-							updatedAt: new Date().toISOString(),
-						});
-					} else if (cloudConfig.mode === 'apps_script') {
+					if (cloudConfig.mode === 'apps_script') {
 						await fetch(cloudConfig.urlOrClientId, {
 							method: 'POST',
 							headers: {
@@ -2243,23 +2573,30 @@
 				}
 			}
 
+			let persistLocalWarned = false;
 			function persistLocal() {
-				localStorage.setItem(
-					STORAGE_ORDERS_KEY,
-					JSON.stringify(orders),
-				);
-				localStorage.setItem(
-					STORAGE_PRODUCTS_KEY,
-					JSON.stringify(products),
-				);
-				localStorage.setItem(
-					STORAGE_PRODUCT_DEFAULTS_KEY,
-					JSON.stringify(productDefaults),
-				);
-				localStorage.setItem(
-					STORAGE_PLATES_KEY,
-					JSON.stringify(plateList),
-				);
+				try {
+					localStorage.setItem(STORAGE_ORDERS_KEY, JSON.stringify(orders));
+					localStorage.setItem(STORAGE_PRODUCTS_KEY, JSON.stringify(products));
+					localStorage.setItem(
+						STORAGE_PRODUCT_DEFAULTS_KEY,
+						JSON.stringify(productDefaults),
+					);
+					localStorage.setItem(STORAGE_PLATES_KEY, JSON.stringify(plateList));
+				} catch (err) {
+					// localStorage is capped (~5 MB). Without this guard a quota
+					// error would bubble up and silently abort the save flow while
+					// the order only exists in memory. Warn once, keep working.
+					console.error('Lokaal opslaan mislukt:', err);
+					if (!persistLocalWarned) {
+						persistLocalWarned = true;
+						showToast(
+							'⚠️ Lokaal opslaan mislukt (opslag vol?). Exporteer een backup en synchroniseer naar de cloud.',
+							[],
+							10000,
+						);
+					}
+				}
 				updateBadges();
 			}
 
@@ -2369,7 +2706,7 @@
 					btn.onclick = () => selectPage(p);
 
 					let cls =
-						'page-box text-xs font-bold py-1.5 rounded-md border text-center ';
+						'page-box text-xs font-bold py-2.5 sm:py-1.5 rounded-md border text-center ';
 					if (isSelected)
 						cls += 'ring-2 ring-stone-900 border-stone-900 ';
 					if (isOccupied) {
@@ -2440,7 +2777,7 @@
 							classifyProductForPersons(it.product) !== 'toestellen' &&
 							it.persons
 						) {
-							perDay[o.date].persons += Number(it.persons) || 0;
+							perDay[o.date].persons += (Number(it.persons) || 0) * Math.max(0, Number(it.qty) || 0);
 						}
 					});
 				});
@@ -2760,11 +3097,11 @@
           </div>
           <div class="sm:col-span-2">
             <label class="block text-[10px] font-bold uppercase text-stone-400">Aantal</label>
-            <input type="number" min="1" value="${item.qty}" oninput="onDraftQtyChange(${idx}, this.value)" class="w-full rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs font-bold bg-white" />
+            <input type="number" min="1" value="${escapeHtml(String(item.qty ?? ''))}" oninput="onDraftQtyChange(${idx}, this.value)" class="w-full rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs font-bold bg-white" />
           </div>
           <div class="sm:col-span-2">
             <label class="block text-[10px] font-bold uppercase text-stone-400">Personen</label>
-            <input type="number" min="0" placeholder="-" value="${item.persons !== undefined && item.persons !== null ? item.persons : ''}" oninput="updateDraftItem(${idx}, 'persons', this.value.trim() !== '' ? Math.max(0, Number(this.value) || 0) : '')" class="w-full rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs font-bold bg-white" />
+            <input type="number" min="0" placeholder="-" value="${escapeHtml(String(item.persons !== undefined && item.persons !== null ? item.persons : ''))}" oninput="updateDraftItem(${idx}, 'persons', this.value.trim() !== '' ? Math.max(0, Number(this.value) || 0) : '')" class="w-full rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs font-bold bg-white" />
           </div>
           <div class="sm:col-span-2">
             <label class="block text-[10px] font-bold uppercase text-stone-400">Opmerking</label>
@@ -2861,9 +3198,16 @@
 			}
 
 			function sortOrdersByBookAndPage(list) {
+				// ISO dates (YYYY-MM-DD) and book letters order identically by
+				// code unit and by locale; plain comparison is much cheaper
+				// than localeCompare inside a sort comparator.
 				return [...list].sort((a, b) => {
-					if (a.date !== b.date) return a.date.localeCompare(b.date);
-					if (a.book !== b.book) return a.book.localeCompare(b.book);
+					const da = a.date || '';
+					const db = b.date || '';
+					if (da !== db) return da < db ? -1 : 1;
+					const ba = a.book || '';
+					const bb = b.book || '';
+					if (ba !== bb) return ba < bb ? -1 : 1;
 					return Number(a.page) - Number(b.page);
 				});
 			}
@@ -2880,14 +3224,16 @@
 						if (dateFilter && o.date !== dateFilter) return false;
 						if (!q) return true;
 						const bookPage = `${o.book}${o.page}`.toLowerCase();
+						// Field types are guaranteed by normalizeOrder at
+						// every entry point, so plain access is safe here.
 						const inHeader =
-							o.customerName.toLowerCase().includes(q) ||
+							(o.customerName || '').toLowerCase().includes(q) ||
 							(o.customerPhone || '').toLowerCase().includes(q) ||
-							o.id.toLowerCase().includes(q) ||
+							(o.id || '').toLowerCase().includes(q) ||
 							bookPage.includes(q);
 						const inItems = (o.items || []).some(
 							(it) =>
-								it.product.toLowerCase().includes(q) ||
+								(it.product || '').toLowerCase().includes(q) ||
 								(it.note || '').toLowerCase().includes(q),
 						);
 						return inHeader || inItems;
@@ -2915,13 +3261,15 @@
 						'bg-white rounded-2xl shadow-sm border border-stone-200 p-4 flex flex-col justify-between gap-3';
 					const itemsHtml = (o.items || [])
 						.map((it) => {
-							const pers = it.persons
-								? `<span class="text-amber-700 font-bold">${it.persons}p</span> `
-								: '';
+							const persNum = Number(it.persons);
+							const pers =
+								persNum > 0
+									? `<span class="text-amber-700 font-bold">${persNum}p</span> `
+									: '';
 							const note = it.note
 								? `<div class="pl-4 text-rose-700 font-semibold italic mt-0.5">-- ${escapeHtml(it.note)}</div>`
 								: '';
-							return `<li class="text-xs text-stone-800"><span class="font-bold">${it.qty}x</span> ${pers}${escapeHtml(it.product)}${note}</li>`;
+							return `<li class="text-xs text-stone-800"><span class="font-bold">${Number(it.qty) || 0}x</span> ${pers}${escapeHtml(it.product)}${note}</li>`;
 						})
 						.join('');
 
@@ -2934,24 +3282,26 @@
 					const st = m
 						? `background-color:${m.hex}; color:${m.text}; border-color:${m.border};`
 						: `background-color:#1c1917; color:#fbbf24; border-color:#1c1917;`;
-					return `<span class="w-9 h-9 inline-flex items-center justify-center rounded-lg font-mono font-extrabold text-xs border shrink-0" style="${st}">${o.book}${o.page}</span>`;
+					return `<span class="w-9 h-9 inline-flex items-center justify-center rounded-lg font-mono font-extrabold text-xs border shrink-0" style="${st}">${escapeHtml(o.book)}${escapeHtml(String(o.page ?? ''))}</span>`;
 				})()}
-                <span class="text-xs text-stone-500 ml-1.5 font-medium">${formatDisplayDate(o.date)}</span>
+                <span class="text-xs text-stone-500 ml-1.5 font-medium">${escapeHtml(formatDisplayDate(o.date))}</span>
                 <h4 class="font-bold text-stone-900 text-sm mt-1">${escapeHtml(o.customerName)}</h4>
                 ${phoneLinksHtml(o.customerPhone, o.customerName, o.book + o.page)}
               </div>
-              <button type="button" onclick="toggleOrderPaid('${o.id}')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold ${o.paid ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-rose-100 text-rose-800 border border-rose-300'}">
-                ${o.paid ? 'BETAALD' : 'TE BETALEN'}
-              </button>
+              <div class="flex flex-col items-end gap-1.5 shrink-0">
+                <button type="button" onclick="toggleOrderPaid('${escapeJsAttr(o.id)}')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold ${o.paid ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-rose-100 text-rose-800 border border-rose-300'}">
+                  ${o.paid ? 'BETAALD' : 'TE BETALEN'}
+                </button>
+              </div>
             </div>
             <ul class="mt-2.5 space-y-1">${itemsHtml}</ul>
           </div>
 
-          <div class="pt-2.5 border-t border-stone-100 flex items-center justify-between gap-2">
-            <button type="button" onclick="editOrderById('${o.id}')" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-amber-100 text-amber-900 hover:bg-amber-200">
+          <div class="pt-2.5 border-t border-stone-100 flex flex-wrap items-center justify-between gap-2">
+            <button type="button" onclick="editOrderById('${escapeJsAttr(o.id)}')" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-amber-100 text-amber-900 hover:bg-amber-200">
               ✏️ Bewerken
             </button>
-            <button type="button" onclick="deleteOrderById('${o.id}')" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg text-rose-600 hover:bg-rose-50">
+            <button type="button" onclick="deleteOrderById('${escapeJsAttr(o.id)}')" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg text-rose-600 hover:bg-rose-50">
               Verwijderen
             </button>
           </div>
@@ -3220,7 +3570,16 @@
 					ord.customerName || '',
 					nameMaxWidth,
 				);
-				doc.text(nameLines[0] || '', infoStartX, y + 6.4);
+				doc.text(
+					nameLines.length > 1
+						? doc.splitTextToSize(
+								`${ord.customerName || ''}…`,
+								nameMaxWidth,
+							)[0] || ''
+						: nameLines[0] || '',
+					infoStartX,
+					y + 6.4,
+				);
 
 				// Telefoonnummer onder de naam
 				doc.setFont('helvetica', 'normal');
@@ -3235,7 +3594,16 @@
 					`Tel: ${ord.customerPhone || 'Geen nummer'}`,
 					phoneMaxWidth,
 				);
-				doc.text(phoneLines[0] || '', infoStartX, y + 11.0);
+				doc.text(
+					phoneLines.length > 1
+						? doc.splitTextToSize(
+								`Tel: ${ord.customerPhone || 'Geen nummer'}…`,
+								phoneMaxWidth,
+							)[0] || ''
+						: phoneLines[0] || '',
+					infoStartX,
+					y + 11.0,
+				);
 
 				// Betaalstatus direct onder het telefoonnummer in de pakbon
 				const statusText = ord.paid ? 'BETAALD' : 'TE BETALEN';
@@ -3418,7 +3786,7 @@
             <div class="flex justify-between items-start border-b border-black pb-2 mb-2">
               <div>
                 <div class="text-lg font-extrabold">${o.book}${o.page} — ${escapeHtml(o.customerName)}</div>
-                <div class="text-xs">Afhaaldatum: ${formatDisplayDate(o.date)} | Tel: ${escapeHtml(o.customerPhone || '-')}</div>
+                <div class="text-xs">Afhaaldatum: ${escapeHtml(formatDisplayDate(o.date))} | Tel: ${escapeHtml(o.customerPhone || '-')}</div>
               </div>
               <div class="font-extrabold text-sm px-2 py-1 border border-black">
                 ${o.paid ? 'REEDS BETAALD' : 'TE BETALEN BIJ AFHALING'}
@@ -3526,7 +3894,7 @@
 						line.personen !== '' &&
 						!Number.isNaN(Number(line.personen))
 					) {
-						g.totalPersons += Number(line.personen);
+						g.totalPersons += Number(line.personen) * (Number(line.aantal) || 0);
 						g.hasPersons = true;
 					}
 					if (line.opmerking) {
@@ -3853,10 +4221,15 @@
 
 							if (
 								y + measured.rowHeight >
-								pageHeight - bottomMargin
+								pageHeight - bottomMargin &&
+								groupRowIndex > 0
 							) {
 								break;
 							}
+							// groupRowIndex === 0: eerste regel van deze pagina.
+							// Past die zelfs op een verse pagina niet (extreem
+							// lange opmerking), teken hem toch — anders blijft
+							// de lus eindeloos pagina's toevoegen.
 
 							y = drawLineRow(
 								y,
@@ -3889,28 +4262,28 @@
 					const cfg = getProductDefaultConfig(prod);
 					const div = document.createElement('div');
 					div.className =
-						'py-2.5 px-2.5 flex flex-col gap-2 text-xs bg-white';
+						'py-2.5 px-2.5 flex flex-col gap-2 text-xs bg-white min-w-0';
 					div.innerHTML = `
-          <div class="flex items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
             <input
               type="text"
               id="edit-prod-name-${idx}"
               value="${escapeHtml(prod)}"
-              class="flex-1 rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs font-semibold text-stone-800"
+              class="flex-1 min-w-0 rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs font-semibold text-stone-800"
               placeholder="Productnaam"
             />
             <div class="flex items-center gap-1.5 shrink-0">
               <button
                 type="button"
                 onclick="updateCatalogProduct(${idx})"
-                class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold"
+                class="px-2.5 py-2 sm:py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold"
               >
                 Opslaan
               </button>
               <button
                 type="button"
                 onclick="removeProductFromCatalog(${idx})"
-                class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 font-semibold"
+                class="px-2.5 py-2 sm:py-1.5 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 font-semibold"
               >
                 Verwijder
               </button>
@@ -3923,7 +4296,7 @@
                 type="number"
                 min="1"
                 id="edit-prod-qty-${idx}"
-                value="${cfg.defaultQty}"
+                value="${escapeHtml(String(cfg.defaultQty ?? ''))}"
                 class="w-full rounded-md border border-stone-300 px-2 py-1 text-xs font-bold bg-white"
               />
             </div>
@@ -3934,7 +4307,7 @@
                 min="0"
                 placeholder="Geen"
                 id="edit-prod-persons-${idx}"
-                value="${cfg.defaultPersons}"
+                value="${escapeHtml(String(cfg.defaultPersons ?? ''))}"
                 class="w-full rounded-md border border-stone-300 px-2 py-1 text-xs font-bold bg-white"
               />
             </div>
@@ -4083,7 +4456,7 @@
 				}
 			}
 
-			function exportBackupJSON() {
+			function exportBackupJSON(label) {
 				const payload = {
 					exportedAt: new Date().toISOString(),
 					orders,
@@ -4091,6 +4464,7 @@
 					productDefaults,
 					dayMarkerColors,
 					plates: plateList,
+					estimateSettings,
 				};
 				const blob = new Blob([JSON.stringify(payload, null, 2)], {
 					type: 'application/json',
@@ -4098,23 +4472,66 @@
 				const url = URL.createObjectURL(blob);
 				const a = document.createElement('a');
 				a.href = url;
-				a.download = `cheese_rebel_backup_${new Date().toISOString().slice(0, 10)}.json`;
+				a.download = `cheese_rebel_backup_${label ? label + '_' : ''}${new Date().toISOString().slice(0, 10)}.json`;
 				a.click();
 				showToast('Backup JSON gedownload.');
 			}
 
 			function importBackupJSON(event) {
 				const file = event.target.files[0];
+				// Reset zodat hetzelfde bestand opnieuw gekozen kan worden.
+				event.target.value = '';
 				if (!file) return;
 				const reader = new FileReader();
 				reader.onload = async (e) => {
 					try {
 						const data = JSON.parse(e.target.result);
-						if (Array.isArray(data.orders)) orders = data.orders;
+						if (
+							!data ||
+							typeof data !== 'object' ||
+							(!Array.isArray(data.orders) &&
+								!Array.isArray(data.products) &&
+								!Array.isArray(data.plates))
+						) {
+							showToast('Ongeldig backup-bestand.');
+							return;
+						}
+						// Eerst bevestigen met aantallen: een verkeerd bestand mag nooit
+						// ongemerkt alles vervangen (en daarna ook de cloud overschrijven).
+						const lines = [`Bestand: ${file.name}`];
+						if (data.exportedAt) {
+							const when = new Date(data.exportedAt);
+							if (!Number.isNaN(when.getTime()))
+								lines.push(
+									`Geëxporteerd: ${when.toLocaleString('nl-BE', { dateStyle: 'short', timeStyle: 'short' })}`,
+								);
+						}
+						if (Array.isArray(data.orders))
+							lines.push(`Bestellingen: ${orders.length} nu → ${data.orders.length} in backup`);
+						if (Array.isArray(data.products))
+							lines.push(`Producten: ${products.length} nu → ${data.products.length} in backup`);
+						if (Array.isArray(data.plates))
+							lines.push(`Schotels (recepten): ${plateList.length} nu → ${data.plates.length} in backup`);
+						lines.push('');
+						lines.push(
+							'Eerst wordt automatisch een backup van de huidige gegevens gedownload.',
+						);
+						lines.push(
+							cloudConfig.urlOrClientId
+								? 'Daarna worden de huidige gegevens vervangen én naar de cloud gesynchroniseerd.'
+								: 'Daarna worden de huidige gegevens vervangen.',
+						);
+						if (!confirm(`Backup herstellen?\n\n${lines.join('\n')}\n\nDoorgaan?`)) {
+							showToast('Import geannuleerd — niets gewijzigd.');
+							return;
+						}
+						exportBackupJSON('voor-import');
+						lastDeletedOrder = null;
+						if (Array.isArray(data.orders)) orders = normalizeOrders(data.orders);
 						if (Array.isArray(data.products))
 							products = data.products;
 						if (Array.isArray(data.plates))
-							plateList = data.plates.map(plateNormalizePlate);
+							plateList = normalizePlates(data.plates);
 						if (
 							data.productDefaults &&
 							typeof data.productDefaults === 'object'
@@ -4128,6 +4545,10 @@
 							dayMarkerColors = data.dayMarkerColors;
 							saveDayMarkerColorsLocal();
 							renderDayMarkerColorsUI();
+						}
+						if (data.estimateSettings && typeof data.estimateSettings === 'object') {
+							estimateSettings = normalizeEstimateSettings(data.estimateSettings);
+							saveEstimateSettingsLocal();
 						}
 						persistLocal();
 						onBookContextChange();
@@ -4172,16 +4593,96 @@
 			}
 
 			function escapeHtml(str) {
-				return String(str || '')
+				const s = String(str || '');
+				// Fast path: most names/products contain nothing to escape,
+				// and this runs for every line of every rendered card.
+				if (!/[&<>"]/.test(s)) return s;
+				return s
 					.replace(/&/g, '&amp;')
 					.replace(/</g, '&lt;')
 					.replace(/>/g, '&gt;')
 					.replace(/"/g, '&quot;');
 			}
 
+			// For values interpolated into an inline handler string:
+			// onclick="fn('${...}')". escapeHtml alone is not enough there —
+			// a quote in the value would break out of the JS string. Backslash-
+			// escape for the JS string, entity-escape for the HTML attribute.
+			function escapeJsAttr(str) {
+				const s = String(str ?? '');
+				// Fast path: normal ids (24122026-A1, plate-...) need nothing.
+				if (/^[\w-]+$/.test(s)) return s;
+				return s
+					.replace(/\\/g, '\\\\')
+					.replace(/'/g, "\\'")
+					.replace(/\r/g, '\\r')
+					.replace(/\n/g, '\\n')
+					.replace(/&/g, '&amp;')
+					.replace(/</g, '&lt;')
+					.replace(/>/g, '&gt;')
+					.replace(/"/g, '&quot;');
+			}
+
+			// Orders can arrive from a backup file, Drive, Apps Script or a
+			// custom API — none of those guarantee the shape the renderers
+			// expect. One malformed order (missing name, items: null, a stray
+			// null in the array) used to crash search/statistics outright.
+			// Normalize at every entry point; well-formed orders pass through
+			// unchanged apart from removed legacy fields being dropped.
+			function normalizeOrder(o) {
+				if (!o || typeof o !== 'object') return null;
+				const items = Array.isArray(o.items) ? o.items : [];
+				return {
+					...o,
+					id: String(o.id ?? ''),
+					date: String(o.date ?? ''),
+					book: String(o.book ?? ''),
+					page: Number.isFinite(Number(o.page)) ? Number(o.page) : 0,
+					customerName: String(o.customerName ?? ''),
+					customerPhone: String(o.customerPhone ?? ''),
+					paid: Boolean(o.paid),
+					pickedUp: undefined, // afhaalstatus bestaat niet meer; oude data raakt het veld kwijt
+					items: items
+						.filter((it) => it && typeof it === 'object')
+						.map((it) => ({
+							...it,
+							product: String(it.product ?? ''),
+							qty: Number.isFinite(Number(it.qty)) ? Number(it.qty) : 0,
+							persons:
+								it.persons === '' || it.persons === null || it.persons === undefined
+									? ''
+									: Number.isFinite(Number(it.persons))
+										? Number(it.persons)
+										: '',
+							note: String(it.note ?? ''),
+						})),
+					updatedAt: String(o.updatedAt ?? ''),
+				};
+			}
+
+			function normalizeOrders(list) {
+				return Array.isArray(list)
+					? list.map(normalizeOrder).filter(Boolean)
+					: [];
+			}
+
 			let ordersPerDayChartInstance = null;
 
+			// Classification is a pure function of the product name and the
+			// same names repeat on thousands of order lines (statistics,
+			// estimates, busy days all classify every line). Memoize it.
+			const classifyCache = new Map();
 			function classifyProductForPersons(productName) {
+				const cacheKey =
+					typeof productName === 'string' ? productName : String(productName ?? '');
+				const cached = classifyCache.get(cacheKey);
+				if (cached !== undefined) return cached;
+				const result = classifyProductUncached(productName);
+				classifyCache.set(cacheKey, result);
+				return result;
+			}
+
+			function classifyProductUncached(productName) {
 				const lower = lowerName(productName);
 				if (
 					lower.includes('fonduestel') ||
@@ -4207,6 +4708,162 @@
 				return 'overige';
 			}
 
+			// --- Schattingen fondue/raclette (instelbaar) ---
+			// Fondue: vast aantal gram per persoon, ongeacht het type.
+			// Raclette bollen: gewicht hangt af van de bol die geleverd wordt
+			// (halve bol 2,5-3 kg, kwartbol 1,25-1,5 kg), dus schatting met
+			// het midden als standaard; aanpasbaar zodra het echte gewicht
+			// bekend is. Instellingen syncen mee in dezelfde JSON als de rest.
+			const ESTIMATE_DEFAULTS = {
+				fondueGramsPerPerson: 250,
+				halfbolKg: 2.75,
+				kwartbolKg: 1.375,
+			};
+			let estimateSettings = { ...ESTIMATE_DEFAULTS };
+
+			function normalizeEstimateSettings(raw) {
+				const out = { ...ESTIMATE_DEFAULTS };
+				if (raw && typeof raw === 'object') {
+					Object.keys(ESTIMATE_DEFAULTS).forEach((key) => {
+						const v = Number(raw[key]);
+						if (Number.isFinite(v) && v > 0) out[key] = v;
+					});
+				}
+				return out;
+			}
+
+			function loadEstimateSettings() {
+				try {
+					const raw = localStorage.getItem(STORAGE_ESTIMATE_SETTINGS_KEY);
+					estimateSettings = normalizeEstimateSettings(raw ? JSON.parse(raw) : null);
+				} catch (e) {
+					estimateSettings = { ...ESTIMATE_DEFAULTS };
+				}
+			}
+
+			function saveEstimateSettingsLocal() {
+				localStorage.setItem(
+					STORAGE_ESTIMATE_SETTINGS_KEY,
+					JSON.stringify(estimateSettings),
+				);
+			}
+
+			function syncEstimateInputs() {
+				const set = (id, value) => {
+					const el = document.getElementById(id);
+					if (el && document.activeElement !== el) el.value = value;
+				};
+				set('est-fondue-grams', estimateSettings.fondueGramsPerPerson);
+				set('est-halfbol-kg', estimateSettings.halfbolKg);
+				set('est-kwartbol-kg', estimateSettings.kwartbolKg);
+			}
+
+			function updateEstimateSetting(key, value) {
+				const v = Number(String(value).replace(',', '.'));
+				if (!Number.isFinite(v) || v <= 0) {
+					showToast('Ongeldige waarde — instelling niet aangepast.');
+					renderStatistics();
+					return;
+				}
+				estimateSettings = normalizeEstimateSettings({ ...estimateSettings, [key]: v });
+				saveEstimateSettingsLocal();
+				renderStatistics();
+				showToast('Schatting bijgewerkt. Synchroniseer om ze ook in de cloud te bewaren.');
+			}
+
+			// Eén plek waar fondue- en raclettekaas geschat wordt, gebruikt door
+			// Statistieken én de Bestellijst PDF, zodat ze nooit uiteenlopen.
+			function getCheeseEstimates(fromDate, untilDate) {
+				const fondueByType = {}; // product -> { persons, grams }
+				let fonduePersons = 0;
+				let raclettePortions = 0;
+				let raclettePortionGrams = 0;
+				const wheels = {}; // product -> { count, kind }
+				// Per raclette-smaak: porties (200/250 g) + halve/kwartbollen.
+				// Smaak = productnaam zonder vorm-achtervoegsel, bv.
+				// "St. Niklaus (250 gr p.p.)" en "St. Niklaus (Halfbol)" -> "St. Niklaus".
+				const racletteByFlavour = {};
+				const flavourOf = (name) =>
+					name.replace(/\s*\((200 gr p\.p\.|250 gr p\.p\.|halfbol|kwartbol)\)\s*$/i, '').trim() || name;
+				const flavourEntry = (name) => {
+					const flavour = flavourOf(name);
+					if (!racletteByFlavour[flavour])
+						racletteByFlavour[flavour] = {
+							portions200: 0,
+							portions250: 0,
+							portionGrams: 0,
+							halfbol: 0,
+							kwartbol: 0,
+						};
+					return racletteByFlavour[flavour];
+				};
+				orders.forEach((ord) => {
+					if (!inDateRange(ord.date, fromDate, untilDate)) return;
+					(ord.items || []).forEach((it) => {
+						const name = (it.product || '').trim();
+						if (!name) return;
+						const qty = Math.max(0, Number(it.qty) || 0);
+						const persons = it.persons ? Number(it.persons) : 0;
+						const cat = classifyProductForPersons(name);
+						const lower = name.toLowerCase();
+						if (cat === 'fondue' && persons > 0) {
+							const p = persons * qty;
+							fonduePersons += p;
+							if (!fondueByType[name]) fondueByType[name] = { persons: 0, grams: 0 };
+							fondueByType[name].persons += p;
+							fondueByType[name].grams += p * estimateSettings.fondueGramsPerPerson;
+						} else if (cat === 'raclette' && !lower.includes('charcuterie')) {
+							// Charcuterie is vlees bij raclette/fondue, geen raclettekaas.
+							if (lower.includes('halfbol') || lower.includes('kwartbol')) {
+								const kind = lower.includes('halfbol') ? 'halfbol' : 'kwartbol';
+								if (!wheels[name]) wheels[name] = { count: 0, kind };
+								wheels[name].count += qty;
+								flavourEntry(name)[kind] += qty;
+							} else if (lower.includes('250 gr')) {
+								// Portieproduct: qty IS het aantal porties.
+								raclettePortions += qty;
+								raclettePortionGrams += qty * 250;
+								const f = flavourEntry(name);
+								f.portions250 += qty;
+								f.portionGrams += qty * 250;
+							} else if (lower.includes('200 gr')) {
+								raclettePortions += qty;
+								raclettePortionGrams += qty * 200;
+								const f = flavourEntry(name);
+								f.portions200 += qty;
+								f.portionGrams += qty * 200;
+							} else if (persons > 0) {
+								raclettePortions += persons * qty;
+								raclettePortionGrams += persons * qty * 225;
+								flavourEntry(name).portionGrams += persons * qty * 225;
+							}
+						}
+					});
+				});
+				let halfbolCount = 0;
+				let kwartbolCount = 0;
+				Object.values(wheels).forEach((w) => {
+					if (w.kind === 'halfbol') halfbolCount += w.count;
+					else kwartbolCount += w.count;
+				});
+				return {
+					fondueByType,
+					fonduePersons,
+					fondueGrams: fonduePersons * estimateSettings.fondueGramsPerPerson,
+					raclettePortions,
+					raclettePortionGrams,
+					racletteByFlavour,
+					wheels,
+					halfbolCount,
+					kwartbolCount,
+					wheelsKg:
+						halfbolCount * estimateSettings.halfbolKg +
+						kwartbolCount * estimateSettings.kwartbolKg,
+					wheelsKgMin: halfbolCount * 2.5 + kwartbolCount * 1.25,
+					wheelsKgMax: halfbolCount * 3 + kwartbolCount * 1.5,
+				};
+			}
+
 			function renderStatistics() {
 				const fmt1 = (n) => n.toLocaleString('nl-BE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 				const productStats = {}; // product -> { qty, orderCount, persons }
@@ -4225,7 +4882,6 @@
 				// telefoonnummer is ingevuld, valt de telling terug op de naam.
 				let totalItemsQty = 0;
 				let totalPersonsAll = 0;
-				let racletteGramsTotal = 0;
 
 				orders.forEach((ord) => {
 					const phone = normalizeCustomerPhone(ord.customerPhone);
@@ -4249,7 +4905,7 @@
 						if (ord.date) dayStats[ord.date].items += qty;
 						if (!productStats[prodName]) productStats[prodName] = { qty: 0, orderCount: 0, persons: 0 };
 						productStats[prodName].qty += qty;
-						productStats[prodName].persons += persons;
+						productStats[prodName].persons += persons * qty;
 						if (!seenInThisOrder.has(prodName)) {
 							productStats[prodName].orderCount += 1;
 							seenInThisOrder.add(prodName);
@@ -4259,18 +4915,13 @@
 							deviceStats[prodName] = (deviceStats[prodName] || 0) + qty;
 						} else {
 							if (persons > 0) {
-								totalPersonsAll += persons;
-								if (ord.date) dayStats[ord.date].persons += persons;
+								totalPersonsAll += persons * qty;
+								if (ord.date) dayStats[ord.date].persons += persons * qty;
 								if (catStats[cat]) {
-									catStats[cat].persons += persons;
+									catStats[cat].persons += persons * qty;
 									catStats[cat].qty += qty;
 									catStats[cat].lines += 1;
 								}
-							}
-							if (cat === 'raclette' && persons > 0) {
-								const lower = prodName.toLowerCase();
-								const gramsPerPerson = lower.includes('250 gr') ? 250 : lower.includes('200 gr') ? 200 : 225;
-								racletteGramsTotal += persons * gramsPerPerson;
 							}
 						}
 					});
@@ -4312,10 +4963,10 @@
 				dayTableEl.innerHTML = sortedDates.length === 0
 					? `<tr><td colspan="4" class="py-3 text-xs text-stone-400 italic text-center">Nog geen bestellingen.</td></tr>`
 					: sortedDates.map((d) => `<tr class="border-b ${busyDays.has(d) ? 'bg-amber-50 border-amber-200' : 'border-stone-100'}">
-							<td class="py-2 pr-3 font-semibold text-stone-900">${escapeHtml(formatDisplayDate(d))}${busyDays.has(d) ? ' <span class="ml-1 px-2 py-0.5 rounded-lg bg-amber-500 text-stone-950 text-[11px] font-extrabold">⚠️ Druk</span>' : ''}</td>
-							<td class="py-2 pr-3 text-right font-mono">${dayStats[d].orders}</td>
-							<td class="py-2 pr-3 text-right font-mono">${dayStats[d].persons}</td>
-							<td class="py-2 text-right font-mono">${dayStats[d].items}</td>
+							<td class="py-2 pr-2 sm:pr-3 font-semibold text-stone-900 whitespace-nowrap">${escapeHtml(formatDisplayDate(d))}${busyDays.has(d) ? ' <span class="ml-1 px-2 py-0.5 rounded-lg bg-amber-500 text-stone-950 text-[11px] font-extrabold">⚠️ Druk</span>' : ''}</td>
+							<td class="py-2 pr-2 sm:pr-3 text-right font-mono">${dayStats[d].orders}</td>
+							<td class="py-2 pr-2 sm:pr-3 text-right font-mono">${dayStats[d].persons}</td>
+							<td class="py-2 pr-2 sm:pr-3 text-right font-mono">${dayStats[d].items}</td>
 						</tr>`).join('');
 
 				// Top 5 producten
@@ -4362,8 +5013,19 @@
         `;
 					catContainer.appendChild(card);
 				});
-				const racletteKg = (racletteGramsTotal / 1000).toLocaleString('nl-BE', { minimumFractionDigits: 1, maximumFractionDigits: 2 });
-				document.getElementById('stat-raclette-kg').textContent = `Geschatte raclettekaas: ${racletteKg} kg (200/250 g p.p., 225 g als er geen gewicht in de productnaam staat)`;
+				const est = getCheeseEstimates();
+				const fmtKg = (kg) => kg.toLocaleString('nl-BE', { minimumFractionDigits: 1, maximumFractionDigits: 2 });
+				document.getElementById('stat-fondue-kg').textContent =
+					`Geschatte fonduekaas: ${fmtKg(est.fondueGrams / 1000)} kg (${est.fonduePersons} personen × ${estimateSettings.fondueGramsPerPerson} g p.p.)`;
+				const wheelParts = [];
+				if (est.halfbolCount > 0) wheelParts.push(`${est.halfbolCount}× halfbol`);
+				if (est.kwartbolCount > 0) wheelParts.push(`${est.kwartbolCount}× kwartbol`);
+				document.getElementById('stat-raclette-kg').textContent =
+					`Geschatte raclettekaas: ${fmtKg(est.raclettePortionGrams / 1000)} kg porties (${est.raclettePortions} porties van 200/250 g)` +
+					(wheelParts.length > 0
+						? ` + ±${fmtKg(est.wheelsKg)} kg in bollen (${wheelParts.join(', ')}; halve bol 2,5–3 kg, kwartbol 1,25–1,5 kg)`
+						: '');
+				syncEstimateInputs();
 				const deviceEntries = Object.entries(deviceStats).sort((a, b) => b[1] - a[1]);
 				document.getElementById('stat-devices').innerHTML = deviceEntries.length === 0
 					? `<span class="text-xs text-stone-400 italic">Geen raclette- of fonduetoestellen besteld.</span>`
@@ -4390,7 +5052,7 @@
 						let items = 0;
 						(o.items || []).forEach((it) => {
 							items += Math.max(0, Number(it.qty) || 0);
-							if (it.persons && classifyProductForPersons(it.product) !== 'toestellen') persons += Number(it.persons) || 0;
+							if (it.persons && classifyProductForPersons(it.product) !== 'toestellen') persons += (Number(it.persons) || 0) * Math.max(0, Number(it.qty) || 0);
 						});
 						return `<div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-rose-50 border border-rose-100">
 							<span class="text-sm"><span class="font-mono font-bold text-stone-900">${escapeHtml(o.book || '')}${escapeHtml(String(o.page ?? ''))}</span> <span class="text-stone-500">• ${escapeHtml(formatDisplayDate(o.date))}</span> <span class="font-semibold text-stone-900">${escapeHtml(o.customerName || '—')}</span></span>
@@ -4594,7 +5256,8 @@
 								'toestellen'
 						) {
 							dayMap[ord.date].personsCount +=
-								Number(it.persons) || 0;
+								(Number(it.persons) || 0) *
+								Math.max(0, Number(it.qty) || 0);
 						}
 					});
 				});
@@ -4792,22 +5455,39 @@
 			let plateWasteBufferPercent = 0;
 
 			function plateNormalizePlate(plate) {
+				if (!plate || typeof plate !== 'object') return null;
+				const name = String(plate.name ?? '');
 				const category =
 					plate.category ||
-					(plate.name && plate.name.toLowerCase().includes('vlees')
-						? 'Vleesschotel'
-						: 'Kaasplank');
+					(name.toLowerCase().includes('vlees') ? 'Vleesschotel' : 'Kaasplank');
 				const defaultItemType = category === 'Vleesschotel' ? 'meat' : 'cheese';
 				return {
 					...plate,
+					id: String(plate.id ?? ''),
+					name,
 					category,
-					cheeses: (plate.cheeses || []).map((c) => ({
-						...c,
-						itemType: c.itemType || defaultItemType,
-						unitType: c.unitType || 'cut',
-						unitCount: Number(c.unitCount) || 0,
-					})),
+					subtitle: String(plate.subtitle ?? ''),
+					persons: Number(plate.persons) || 0,
+					board: String(plate.board ?? ''),
+					garnish: String(plate.garnish ?? ''),
+					cheeses: (Array.isArray(plate.cheeses) ? plate.cheeses : [])
+						.filter((c) => c && typeof c === 'object')
+						.map((c) => ({
+							...c,
+							name: String(c.name ?? ''),
+							weight: Number(c.weight) || 0,
+							itemType: c.itemType || defaultItemType,
+							unitType: c.unitType || 'cut',
+							unitCount: Number(c.unitCount) || 0,
+							note: String(c.note ?? ''),
+						})),
 				};
+			}
+
+			function normalizePlates(list) {
+				return Array.isArray(list)
+					? list.map(plateNormalizePlate).filter(Boolean)
+					: [];
 			}
 
 			function plateFormatGrams(g) {
@@ -4874,7 +5554,34 @@
 			// Core aggregation: quantities come from the real orders,
 			// not from manual input. Unmatched platter lines are
 			// collected separately so Benjamin can see and fix them.
+			// Bestellijst-periode (Kaasplanken): leeg = alle bestellingen,
+			// anders alleen afhaaldata in [van, t.e.m.] (beide incl., elk
+			// mag leeg zijn voor een open einde).
+			function getPlateDateRange() {
+				return {
+					fromDate: document.getElementById('plate-from-date')?.value || '',
+					untilDate: document.getElementById('plate-until-date')?.value || '',
+				};
+			}
+
+			function inDateRange(isoDate, fromDate, untilDate) {
+				if (!fromDate && !untilDate) return true;
+				if (!isoDate) return false;
+				if (fromDate && isoDate < fromDate) return false;
+				if (untilDate && isoDate > untilDate) return false;
+				return true;
+			}
+
+			function plateRangeLabel(fromDate, untilDate) {
+				if (fromDate && untilDate)
+					return `van ${formatDisplayDate(fromDate)} t.e.m. ${formatDisplayDate(untilDate)}`;
+				if (untilDate) return `t.e.m. ${formatDisplayDate(untilDate)}`;
+				if (fromDate) return `vanaf ${formatDisplayDate(fromDate)}`;
+				return '';
+			}
+
 			function plateGetAggregatedData() {
+				const { fromDate, untilDate } = getPlateDateRange();
 				let totalPlatters = 0;
 				let totalPersons = 0;
 				let totalNetGrams = 0;
@@ -4884,18 +5591,60 @@
 				const garnishMap = {};
 				const unmatched = [];
 				const quantities = {};
+				// Normalized plate names once per call, and match results cached
+				// per product name: order lines repeat the same product names,
+				// so this avoids re-normalizing every plate for every line.
+				const normalizedPlates = plateList.map((p) => ({
+					plate: p,
+					norm: String(p.name || '').trim().toLowerCase(),
+				}));
+				const matchCache = new Map();
+				const findNameMatches = (name) => {
+					const on = name.trim().toLowerCase();
+					let cached = matchCache.get(on);
+					if (cached) return cached;
+					// Exact match first; otherwise a short catalogue name that is the
+					// start of a longer plate name also counts (e.g. order product
+					// 'Vleesschotel' vs plate 'VLEESSCHOTEL RACLETTE en fondue').
+					// Whole-word prefix only, so 'Raclette' alone never matches.
+					cached = normalizedPlates
+						.filter(
+							({ norm: pn }) =>
+								pn === on || pn.startsWith(on + ' ') || on.startsWith(pn + ' '),
+						)
+						.map(({ plate }) => plate);
+					matchCache.set(on, cached);
+					return cached;
+				};
 
 				(orders || []).forEach((o) => {
+					if (!inDateRange(o.date, fromDate, untilDate)) return;
 					(o.items || []).forEach((it) => {
 						const name = String(it.product || '').trim();
 						if (!name) return;
 						const qty = Number(it.qty) || 0;
 						if (qty <= 0) return;
-						const nameMatches = plateList.filter(
-							(p) => p.name.trim().toLowerCase() === name.toLowerCase(),
-						);
-						if (nameMatches.length === 0) return; // not a platter at all
+						const nameMatches = findNameMatches(name);
 						const persons = Number(it.persons);
+						if (nameMatches.length === 0) {
+							// A platter-like line (plank/schotel/kaasmeester/no trouble/
+							// lactosevrij, with persons filled in) that has no plate
+							// recipe at all must not vanish silently: it would be
+							// missing from the Bestellijst without any trace. Flag it
+							// as unmatched instead. Ordinary products (portions,
+							// fondue, toestellen, loose cheese) stay ignored.
+							if (persons > 0 && includesAny(lowerName(name), PERSONS_KEYWORDS)) {
+								unmatched.push({
+									orderId: o.id || '',
+									date: o.date || '',
+									product: name,
+									persons: it.persons,
+									qty,
+									reason: 'geen-recept',
+								});
+							}
+							return;
+						}
 						const exact = nameMatches.find(
 							(p) => Number(p.persons) === persons,
 						);
@@ -4909,6 +5658,7 @@
 										? '—'
 										: it.persons,
 								qty,
+								reason: 'geen-variant',
 							});
 							return;
 						}
@@ -4993,6 +5743,8 @@
 				const totalOrderGrams = totalCheeseOrderGrams + totalMeatOrderGrams;
 
 				return {
+					fromDate,
+					untilDate,
 					totalPlatters,
 					totalPersons,
 					totalNetGrams,
@@ -5006,6 +5758,22 @@
 					garnishes: Object.entries(garnishMap),
 					unmatched,
 				};
+			}
+
+			// Group unmatched lines by product + persons + reason, so a
+			// hundred uncoupled platters read as ~24 lines, not a wall.
+			function plateGroupUnmatched(unmatched) {
+				const groups = new Map();
+				(unmatched || []).forEach((u) => {
+					const key = `${u.product.toLowerCase()}|${u.persons}|${u.reason || ''}`;
+					if (!groups.has(key)) {
+						groups.set(key, { product: u.product, persons: u.persons, reason: u.reason || '', qty: 0, lines: 0, first: u });
+					}
+					const g = groups.get(key);
+					g.qty += u.qty;
+					g.lines += 1;
+				});
+				return [...groups.values()].sort((a, b) => b.qty - a.qty);
 			}
 
 			function plateRenderProductSummaryCard(item) {
@@ -5117,12 +5885,12 @@
 				const unmatchedSection = document.getElementById('plate-summary-unmatched-section');
 				if (data.unmatched.length > 0) {
 					unmatchedSection.classList.remove('hidden');
-					document.getElementById('plate-summary-unmatched-list').innerHTML = data.unmatched
+					document.getElementById('plate-summary-unmatched-list').innerHTML = plateGroupUnmatched(data.unmatched)
 						.map(
-							(u) => `
-						<li class="flex items-center justify-between text-xs py-1.5 px-2.5 rounded-lg bg-red-50 border border-red-100">
-							<span class="font-medium text-stone-800">${escapeHtml(u.product)} — ${escapeHtml(String(u.persons))}p × ${u.qty}</span>
-							<span class="font-mono text-stone-500">Bestelling ${escapeHtml(u.orderId)}${u.date ? ` (${escapeHtml(u.date)})` : ''}</span>
+							(g) => `
+						<li class="flex items-center justify-between gap-2 text-xs py-1.5 px-2.5 rounded-lg bg-red-50 border border-red-100">
+							<span class="font-medium text-stone-800">${escapeHtml(g.product)} — ${escapeHtml(String(g.persons))}p × ${g.qty}</span>
+							<span class="font-mono text-stone-500 shrink-0">${g.reason === 'geen-recept' ? 'nog geen recept' : 'geen variant voor dit aantal'}${g.lines > 1 ? ` • ${g.lines} regels` : ` • ${escapeHtml(g.first.orderId)}`}</span>
 						</li>
 					`,
 						)
@@ -5133,14 +5901,25 @@
 			}
 
 			function plateRenderTab() {
+				syncEstimateInputs();
 				plateRenderSummary();
 				plateRenderManagePlatters();
 			}
 
 			function plateDownloadShoppingListPDF() {
 				const data = plateGetAggregatedData();
-				if (data.totalPlatters === 0) {
-					showToast('Nog geen kaasplanken of vleesschotels in de bestellingen.');
+				const est = getCheeseEstimates(data.fromDate, data.untilDate);
+				const hasEstimates =
+					est.fondueGrams > 0 || Object.keys(est.racletteByFlavour).length > 0;
+				// Niet alleen op getelde planken blokkeren: een periode met
+				// alleen fondue/raclette (of alleen niet-gekoppelde planken)
+				// hoort ook een bestellijst te geven.
+				if (data.totalPlatters === 0 && data.unmatched.length === 0 && !hasEstimates) {
+					showToast(
+						plateRangeLabel(data.fromDate, data.untilDate)
+							? `Nog geen kaasplanken, vleesschotels, fondue of raclette ${plateRangeLabel(data.fromDate, data.untilDate)}.`
+							: 'Nog geen kaasplanken, vleesschotels, fondue of raclette in de bestellingen.',
+					);
 					return;
 				}
 				const doc = createPdfDoc();
@@ -5166,9 +5945,17 @@
 				doc.setFont('helvetica', 'normal');
 				doc.setFontSize(9);
 				doc.setTextColor(60, 60, 60);
-				const meta = `${data.totalPlatters} schotels • ${data.totalPersons} personen • Totaal ${plateFormatKg(data.totalOrderGrams)}${plateWasteBufferPercent > 0 ? ` • incl. +${plateWasteBufferPercent}% snijverlies` : ''} • ${new Date().toLocaleDateString('nl-BE')}`;
-				doc.text(meta, marginX, y);
-				y += 8;
+				const estGrams =
+					est.fondueGrams +
+					est.raclettePortionGrams +
+					Math.round(est.wheelsKg * 1000);
+				const meta = `${plateRangeLabel(data.fromDate, data.untilDate) ? `Bestellingen ${plateRangeLabel(data.fromDate, data.untilDate)} • ` : ''}${data.unmatched.length > 0 ? `LET OP: ${data.unmatched.reduce((n, u) => n + u.qty, 0)} planken/schotels niet gekoppeld, niet in deze lijst! • ` : ''}${data.totalPlatters} schotels • ${data.totalPersons} personen • Planken ${plateFormatKg(data.totalOrderGrams)}${plateWasteBufferPercent > 0 ? ` (incl. +${plateWasteBufferPercent}% snijverlies)` : ''}${estGrams > 0 ? ` • Fondue & raclette ±${plateFormatKg(estGrams)}` : ''} • ${new Date().toLocaleDateString('nl-BE')}`;
+				// Meta kan lang worden (periode + LET OP + totalen): altijd
+				// wrappen binnen de tabelbreedte, anders loopt hij van de
+				// pagina af zodra er een periode gekozen is.
+				const metaLines = doc.splitTextToSize(meta, tableWidth);
+				doc.text(metaLines, marginX, y);
+				y += 4.2 * metaLines.length + 3.8;
 				const drawHeader = (yy) => {
 					doc.setFillColor(222, 224, 228);
 					doc.rect(marginX, yy, tableWidth, 6, 'F');
@@ -5182,6 +5969,12 @@
 				};
 				y = drawHeader(y);
 				const drawSection = (yy, label) => {
+					// Sectiekop niet als laatste regel onderaan een pagina laten
+					// stranden met de rijen op de volgende pagina.
+					if (yy + 12 > pageHeight - 10) {
+						doc.addPage();
+						yy = drawHeader(12);
+					}
 					doc.setFillColor(238, 235, 229);
 					doc.rect(marginX, yy, tableWidth, 5.5, 'F');
 					doc.setFont('helvetica', 'bold');
@@ -5196,14 +5989,23 @@
 						if (item.hasPieces) notes.push(`${item.wholePiecesToOrder} hele`);
 						if (item.hasBags) notes.push(`${item.totalBags} zakjes`);
 						if (item.hasSlices && item.totalSlices > 0) notes.push(`${item.totalSlices} sneetjes`);
+						if (item.noteText) notes.push(item.noteText);
 						const nameLines = doc.splitTextToSize(item.name, colWidths[0] - 4);
-						const rowH = Math.max(6, nameLines.length * 4.2 + 1.8);
+						const noteLines = notes.length
+							? doc.splitTextToSize(notes.join(', '), colWidths[2] - 4)
+							: [];
+						const subRows = item.subRows || [];
+						const mainH = Math.max(
+							6,
+							Math.max(nameLines.length, noteLines.length) * 4.2 + 1.8,
+						);
+						const rowH = mainH + subRows.length * 4.2 + (subRows.length ? 0.8 : 0);
 						if (yy + rowH > pageHeight - 10) {
 							doc.addPage();
 							yy = 12;
 							yy = drawHeader(yy);
 						}
-						doc.setFont('helvetica', 'normal');
+						doc.setFont('helvetica', subRows.length ? 'bold' : 'normal');
 						doc.setFontSize(9);
 						doc.setTextColor(25, 25, 25);
 						doc.text(nameLines, colX[0] + 2, yy + 4.2);
@@ -5212,7 +6014,16 @@
 						doc.setFont('helvetica', 'normal');
 						doc.setFontSize(8.5);
 						doc.setTextColor(90, 90, 90);
-						doc.text(notes.join(', '), colX[2] + 2, yy + 4.2);
+						if (noteLines.length) doc.text(noteLines, colX[2] + 2, yy + 4.2);
+						subRows.forEach((sub, i) => {
+							const sy = yy + mainH + i * 4.2 + 3.4;
+							doc.setFont('helvetica', 'normal');
+							doc.setFontSize(8.5);
+							doc.setTextColor(90, 90, 90);
+							doc.text(sub.label, colX[0] + 6, sy);
+							if (sub.valueText)
+							doc.text(sub.valueText, colX[1] + colWidths[1] - 2, sy, { align: 'right' });
+						});
 						doc.setDrawColor(220, 220, 220);
 						doc.line(marginX, yy + rowH, marginX + tableWidth, yy + rowH);
 						yy += rowH;
@@ -5226,6 +6037,70 @@
 				if (data.meats.length > 0) {
 					y = drawSection(y, 'Vleeswaren');
 					y = drawRows(y, data.meats);
+				}
+				const estRows = [];
+				Object.entries(est.fondueByType)
+					.sort((a, b) => b[1].grams - a[1].grams)
+					.forEach(([name, v]) => {
+						estRows.push({
+							name,
+							orderGrams: v.grams,
+							noteText: `${v.persons} pers. × ${estimateSettings.fondueGramsPerPerson} g`,
+						});
+					});
+				Object.entries(est.racletteByFlavour)
+					.map(([flavour, f]) => ({
+						flavour,
+						f,
+						totalGrams:
+							f.portionGrams +
+							Math.round(
+								(f.halfbol * estimateSettings.halfbolKg +
+									f.kwartbol * estimateSettings.kwartbolKg) *
+								1000,
+							),
+					}))
+					.sort((a, b) => b.totalGrams - a.totalGrams)
+					.forEach(({ flavour, f, totalGrams }) => {
+						const subRows = [];
+						const portions = f.portions200 + f.portions250;
+						if (portions > 0) {
+							const split = [];
+							if (f.portions250 > 0) split.push(`${f.portions250}× 250 g`);
+							if (f.portions200 > 0) split.push(`${f.portions200}× 200 g`);
+							subRows.push({
+								label: `Porties: ${portions} (${split.join(', ')})`,
+								valueText: `${plateFormatGrams(f.portionGrams)} (${plateFormatKg(f.portionGrams)})`,
+							});
+						}
+						if (f.kwartbol > 0) {
+							const grams = Math.round(f.kwartbol * estimateSettings.kwartbolKg * 1000);
+							subRows.push({
+								label: `Kwartbol: ${f.kwartbol}×`,
+								valueText: `±${plateFormatGrams(grams)} (${plateFormatKg(grams)})`,
+							});
+						}
+						if (f.halfbol > 0) {
+							const grams = Math.round(f.halfbol * estimateSettings.halfbolKg * 1000);
+							subRows.push({
+								label: `Halfbol: ${f.halfbol}×`,
+								valueText: `±${plateFormatGrams(grams)} (${plateFormatKg(grams)})`,
+							});
+						}
+						const fullWheelKg = estimateSettings.halfbolKg * 2;
+						const exactWheels = totalGrams / 1000 / fullWheelKg;
+						const wheelsToOrder = Math.max(1, Math.ceil(exactWheels - 1e-9));
+						estRows.push({
+							name: flavour.toLowerCase().startsWith('raclette') ? flavour : `Raclette ${flavour}`,
+							orderGrams: totalGrams,
+							noteText: `${wheelsToOrder} ${wheelsToOrder === 1 ? 'bol' : 'bollen'}`,
+							subRows,
+						});
+					});
+
+				if (estRows.length > 0) {
+					y = drawSection(y, 'Fondue & raclette (schatting)');
+					y = drawRows(y, estRows);
 				}
 				const drawCountRows = (yy, list, countLabel) => {
 					list.forEach(([label, count]) => {
@@ -5260,8 +6135,19 @@
 					y = drawSection(y, 'Garnituur');
 					y = drawCountRows(y, data.garnishes, 'per schotel');
 				}
-				const fileName = `cheese_rebel_bestellijst_kaas_vlees_${new Date().toISOString().slice(0, 10)}.pdf`;
-				downloadPdfBlob(doc, fileName, `Bestellijst PDF klaar (${items.length} producten, ${plateFormatKg(data.totalOrderGrams)}):`);
+				if (data.unmatched.length > 0) {
+					y = drawSection(y, 'Niet gekoppeld — NIET meegeteld in deze bestellijst');
+					y = drawCountRows(
+						y,
+						plateGroupUnmatched(data.unmatched).map((g) => [`${g.product} — ${g.persons}p`, g.qty]),
+						'niet meegeteld',
+					);
+				}
+				const fileName =
+					data.fromDate || data.untilDate
+						? `cheese_rebel_bestellijst_${data.fromDate ? 'van_' + data.fromDate + '_' : ''}${data.untilDate ? 'tem_' + data.untilDate : ''}.pdf`.replace(/_\.pdf$/, '.pdf')
+						: `cheese_rebel_bestellijst_kaas_vlees_${new Date().toISOString().slice(0, 10)}.pdf`;
+				downloadPdfBlob(doc, fileName, `Bestellijst PDF klaar (planken ${plateFormatKg(data.totalOrderGrams)}${estGrams > 0 ? `, fondue & raclette ±${plateFormatKg(estGrams)}` : ''}):`);
 			}
 
 			// --- Manage plates ---
@@ -5287,8 +6173,8 @@
 								</div>
 								${group.subtitle ? `<p class="text-xs text-stone-500 mt-0.5">${escapeHtml(group.subtitle)}</p>` : ''}
 							</div>
-							<button type="button" onclick="plateOpenNewVariantForGroup('${group.name.replace(/'/g, "\\'")}', '${(group.subtitle || '').replace(/'/g, "\\'")}', '${group.category}')"
-								class="text-xs font-semibold text-amber-800 bg-white hover:bg-amber-50 border border-stone-300 px-3 py-1.5 rounded-xl transition">
+							<button type="button" onclick="plateOpenNewVariantForGroup('${escapeJsAttr(group.name)}', '${escapeJsAttr(group.subtitle || '')}', '${escapeJsAttr(group.category)}')"
+								class="w-full sm:w-auto text-xs font-semibold text-amber-800 bg-white hover:bg-amber-50 border border-stone-300 px-3 py-2 sm:py-1.5 rounded-xl transition">
 								+ Variant toevoegen
 							</button>
 						</div>
@@ -5301,7 +6187,7 @@
 										<div>
 											<div class="flex items-start justify-between gap-2 mb-2">
 												<div>
-													<span class="font-bold text-stone-900">${v.persons} PERSONEN</span>
+													<span class="font-bold text-stone-900">${Number(v.persons) || 0} PERSONEN</span>
 													<span class="ml-1.5 text-xs font-semibold ${isMeat ? 'text-rose-800 bg-rose-500/15' : 'text-amber-800 bg-amber-500/15'} px-2 py-0.5 rounded">${plateFormatGrams(totalW)}</span>
 												</div>
 											</div>
@@ -5312,7 +6198,7 @@
 														(c) => `
 													<li class="flex justify-between gap-2">
 														<span class="truncate">${escapeHtml(c.name)} ${c.note ? `<span class="${isMeat ? 'text-rose-700' : 'text-amber-700'}">(${escapeHtml(c.note)})</span>` : ''}</span>
-														<span class="font-mono font-medium shrink-0">${c.weight}g</span>
+														<span class="font-mono font-medium shrink-0">${Number(c.weight) || 0}g</span>
 													</li>
 												`,
 													)
@@ -5321,9 +6207,9 @@
 											${v.garnish ? `<p class="text-[11px] text-stone-500 italic mb-3">Garnituur: ${escapeHtml(v.garnish)}</p>` : ''}
 										</div>
 										<div class="flex items-center gap-2 pt-3 border-t border-stone-200 mt-auto">
-											<button type="button" onclick="plateEditPlate('${v.id}')" class="flex-1 py-1.5 px-2.5 text-xs font-semibold bg-white hover:bg-stone-100 text-stone-700 border border-stone-300 rounded-lg transition">Bewerken</button>
-											<button type="button" onclick="plateDuplicatePlate('${v.id}')" class="py-1.5 px-2.5 text-xs font-semibold bg-white hover:bg-amber-50 text-amber-800 border border-stone-300 rounded-lg transition" title="Dupliceer deze schotel om snel een ander formaat te maken">Dupliceer</button>
-											<button type="button" onclick="plateDeletePlate('${v.id}')" class="py-1.5 px-2 text-xs font-semibold bg-white hover:bg-red-50 text-red-600 border border-stone-300 rounded-lg transition" title="Verwijderen">🗑️</button>
+											<button type="button" onclick="plateEditPlate('${escapeJsAttr(v.id)}')" class="flex-1 min-h-10 py-1.5 px-2.5 text-xs font-semibold bg-white hover:bg-stone-100 text-stone-700 border border-stone-300 rounded-lg transition">Bewerken</button>
+											<button type="button" onclick="plateDuplicatePlate('${escapeJsAttr(v.id)}')" class="min-h-10 py-1.5 px-2.5 text-xs font-semibold bg-white hover:bg-amber-50 text-amber-800 border border-stone-300 rounded-lg transition" title="Dupliceer deze schotel om snel een ander formaat te maken">Dupliceer</button>
+											<button type="button" onclick="plateDeletePlate('${escapeJsAttr(v.id)}')" class="min-w-10 min-h-10 py-1.5 px-2 text-xs font-semibold bg-white hover:bg-red-50 text-red-600 border border-stone-300 rounded-lg transition inline-flex items-center justify-center" title="Verwijderen">🗑️</button>
 										</div>
 									</div>
 								`;
@@ -5463,7 +6349,7 @@
 					</div>
 					<div class="col-span-4 sm:col-span-2">
 						<div class="relative">
-							<input type="number" min="1" max="10000" placeholder="Gram" required value="${data.weight || ''}"
+							<input type="number" min="1" max="10000" placeholder="Gram" required value="${escapeHtml(String(data.weight || ''))}"
 								oninput="plateUpdateEditorTotalWeight()"
 								class="plate-cheese-weight w-full pl-2.5 pr-6 py-1.5 bg-white border border-stone-300 rounded-lg text-xs font-mono focus:outline-none focus:ring-2 focus:ring-amber-500">
 							<span class="text-[11px] text-stone-400 absolute right-2 top-1.5">g</span>
@@ -5477,7 +6363,7 @@
 							<option value="bag" ${data.unitType === 'bag' ? 'selected' : ''}>Zakje(s)</option>
 							<option value="slices" ${data.unitType === 'slices' ? 'selected' : ''}>Sneetjes</option>
 						</select>
-						<input type="number" min="1" max="500" placeholder="Aantal" value="${defaultCountVal}"
+						<input type="number" min="1" max="500" placeholder="Aantal" value="${escapeHtml(String(defaultCountVal))}"
 							class="plate-cheese-unit-count w-16 px-2 py-1.5 bg-white border border-stone-300 rounded-lg text-xs font-mono focus:outline-none focus:ring-2 focus:ring-amber-500 ${showCountInput ? '' : 'hidden'}">
 					</div>
 					<div class="col-span-12 sm:col-span-1 flex justify-end">
@@ -5517,6 +6403,31 @@
 				const board = document.getElementById('plate-field-board').value.trim();
 				const subtitle = document.getElementById('plate-field-subtitle').value.trim();
 				const garnish = document.getElementById('plate-field-garnish').value.trim();
+				if (!name) {
+					showToast('Vul een naam in voor de schotel.');
+					return;
+				}
+				if (!Number.isFinite(persons) || persons < 1) {
+					showToast('Vul een geldig aantal personen in.');
+					return;
+				}
+				// Two variants with the same name + persons cannot both tally:
+				// the aggregation picks the first match, so the second recipe
+				// would silently never count. Refuse the duplicate instead.
+				const duplicate = plateList.some(
+					(p) =>
+						p.id !== existingId &&
+						String(p.name || '').trim().toLowerCase() === name.toLowerCase() &&
+						Number(p.persons) === persons,
+				);
+				if (duplicate) {
+					showToast(
+						`Er bestaat al een variant "${name}" voor ${persons} personen. Pas die aan in plaats van een tweede te maken.`,
+						[],
+						8000,
+					);
+					return;
+				}
 				const rows = [...document.querySelectorAll('.plate-cheese-editor-row')];
 				if (rows.length === 0) {
 					showToast('Voeg minstens één product toe.');
