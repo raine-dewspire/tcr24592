@@ -1200,8 +1200,8 @@
 								<input type="text" id="plate-field-subtitle" placeholder="bv. 125 g p.p. of 250 g per persoon" class="w-full px-3.5 py-2 bg-white border border-stone-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
 							</div>
 							<div>
-								<label class="lbl">Garnituur &amp; Extra's</label>
-								<input type="text" id="plate-field-garnish" placeholder="bv. klein potje cornichons, zilveruitjes, rode ajuinkonfijt..." class="w-full px-3.5 py-2 bg-white border border-stone-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+								<label class="lbl">Garnituur per product (komma's; aantal met x, bv. 2x potje)</label>
+								<input type="text" id="plate-field-garnish" placeholder="bv. 1x klein potje cornichons, zilveruitjes, mini-vijgen" class="w-full px-3.5 py-2 bg-white border border-stone-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
 							</div>
 						</div>
 
@@ -5881,6 +5881,7 @@
 					persons: Number(plate.persons) || 0,
 					board: String(plate.board ?? ''),
 					garnish: String(plate.garnish ?? ''),
+					garnishItems: plateGarnishItems(plate),
 					cheeses: (Array.isArray(plate.cheeses) ? plate.cheeses : [])
 						.filter((c) => c && typeof c === 'object')
 						.map((c) => ({
@@ -5893,6 +5894,33 @@
 							note: String(c.note ?? ''),
 						})),
 				};
+			}
+
+
+			// Garnituur per product: "1x klein potje confituur, mini-vijgen, dadels"
+			// -> [{name:'klein potje confituur',count:1},{name:'mini-vijgen',count:1}...]
+			// Zo telt de Bestellijst bv. 18x klein potje confituur i.p.v. 18x een hele zin.
+			function parseGarnishItems(text) {
+				return String(text || '')
+					.split(/,|\s+en\s+/)
+					.map((s) => s.trim())
+					.filter(Boolean)
+					.map((s) => {
+						const m = s.match(/^(\d+(?:[.,]\d+)?)\s*x\s+(.+)$/i) || s.match(/^(\d+)\s+(.+)$/);
+						return m
+							? { name: m[2].trim(), count: Number(String(m[1]).replace(',', '.')) || 1 }
+							: { name: s, count: 1 };
+					});
+			}
+			function plateGarnishItems(plate) {
+				if (Array.isArray(plate.garnishItems) && plate.garnishItems.length)
+					return plate.garnishItems
+						.filter((g) => g && String(g.name || '').trim())
+						.map((g) => ({ name: String(g.name).trim(), count: Number(g.count) || 1 }));
+				return parseGarnishItems(plate.garnish);
+			}
+			function garnishItemsToText(items) {
+				return items.map((g) => (g.count !== 1 ? `${g.count}x ${g.name}` : g.name)).join(', ');
 			}
 
 			function normalizePlates(list) {
@@ -6089,10 +6117,9 @@
 						const bKey = plate.board.trim();
 						boardMap[bKey] = (boardMap[bKey] || 0) + qty;
 					}
-					if (plate.garnish && plate.garnish.trim()) {
-						const gKey = plate.garnish.trim();
-						garnishMap[gKey] = (garnishMap[gKey] || 0) + qty;
-					}
+					plateGarnishItems(plate).forEach((g) => {
+						garnishMap[g.name] = (garnishMap[g.name] || 0) + g.count * qty;
+					});
 					const defaultItemType = plate.category === 'Vleesschotel' ? 'meat' : 'cheese';
 					plate.cheeses.forEach((item) => {
 						const pName = item.name.trim();
@@ -6110,6 +6137,7 @@
 								hasPieces: false,
 								hasBags: false,
 								hasSlices: false,
+								pieceBreakdown: {},
 							};
 						}
 						const entry = productMap[key];
@@ -6119,6 +6147,8 @@
 							entry.hasPieces = true;
 							const unitFraction = item.unitType === 'whole' ? 1 : 0.5;
 							entry.totalWholeUnits += unitFraction * qty;
+							const label = (item.note || '').trim() || (item.unitType === 'whole' ? '1 hele' : '1 halve');
+							entry.pieceBreakdown[label] = (entry.pieceBreakdown[label] || 0) + qty;
 						} else if (item.unitType === 'bag') {
 							entry.hasBags = true;
 							const bagCount = Number(item.unitCount) || 1;
@@ -6187,13 +6217,17 @@
 				return [...groups.values()].sort((a, b) => b.qty - a.qty);
 			}
 
+			function pieceBreakdownText(item) {
+				const parts = Object.entries(item.pieceBreakdown || {})
+					.sort((a, b) => b[1] - a[1])
+					.map(([label, count]) => `${count}× ${label}`);
+				return parts.join(', ');
+			}
+
 			function plateRenderProductSummaryCard(item) {
 				const badges = [];
 				if (item.hasPieces) {
-					const exactStr = Number.isInteger(item.totalWholeUnits)
-						? `${item.totalWholeUnits} hele`
-						: `${item.totalWholeUnits.toString().replace('.', ',')} stuks → ${item.wholePiecesToOrder} hele bestellen`;
-					badges.push(`<span class="inline-block text-[11px] font-semibold text-amber-800 bg-amber-500/15 px-2 py-0.5 rounded-md">Stuks: ${exactStr}</span>`);
+					badges.push(`<span class="inline-block text-[11px] font-semibold text-amber-800 bg-amber-500/15 px-2 py-0.5 rounded-md">Stuks: ${escapeHtml(pieceBreakdownText(item))}</span>`);
 				}
 				if (item.hasBags) {
 					badges.push(`<span class="inline-block text-[11px] font-semibold text-rose-800 bg-rose-500/15 px-2 py-0.5 rounded-md">Verpakking: ${item.totalBags} ${item.totalBags === 1 ? 'zakje' : 'zakjes'}</span>`);
@@ -6284,7 +6318,7 @@
 						([garnishText, count]) => `
 					<div class="p-2.5 rounded-lg bg-stone-50 border border-stone-200 text-xs text-stone-700 flex items-start justify-between gap-2">
 						<span>🍇 ${escapeHtml(garnishText)}</span>
-						<span class="font-bold text-amber-800 bg-amber-500/15 px-2 py-0.5 rounded shrink-0">${count}× set</span>
+						<span class="font-bold text-amber-800 bg-amber-500/15 px-2 py-0.5 rounded shrink-0">${count}×</span>
 					</div>
 				`,
 					)
@@ -6397,7 +6431,7 @@
 				const drawRows = (yy, list) => {
 					list.forEach((item) => {
 						const notes = [];
-						if (item.hasPieces) notes.push(`${item.wholePiecesToOrder} hele`);
+						if (item.hasPieces) notes.push(pieceBreakdownText(item));
 						if (item.hasBags) notes.push(`${item.totalBags} zakjes`);
 						if (item.hasSlices && item.totalSlices > 0) notes.push(`${item.totalSlices} sneetjes`);
 						if (item.noteText) notes.push(item.noteText);
@@ -6544,7 +6578,7 @@
 				}
 				if (data.garnishes.length > 0) {
 					y = drawSection(y, 'Garnituur');
-					y = drawCountRows(y, data.garnishes, 'per schotel');
+					y = drawCountRows(y, data.garnishes, 'stuks');
 				}
 				if (data.unmatched.length > 0) {
 					y = drawSection(y, 'Niet gekoppeld — NIET meegeteld in deze bestellijst');
@@ -6689,7 +6723,7 @@
 				document.getElementById('plate-field-persons').value = plate.persons || 4;
 				document.getElementById('plate-field-board').value = plate.board || '';
 				document.getElementById('plate-field-subtitle').value = plate.subtitle || '';
-				document.getElementById('plate-field-garnish').value = plate.garnish || '';
+				document.getElementById('plate-field-garnish').value = garnishItemsToText(plateGarnishItems(plate));
 				const container = document.getElementById('plate-editor-cheeses-container');
 				container.innerHTML = '';
 				(plate.cheeses || []).forEach((c) => plateAddCheeseRow(c));
@@ -6769,13 +6803,17 @@
 					<div class="col-span-4 sm:col-span-3 flex gap-1.5">
 						<select onchange="plateToggleRowUnitCount(this)" class="plate-cheese-unit w-full px-2 py-1.5 bg-white border border-stone-300 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-amber-500">
 							<option value="cut" ${data.unitType === 'cut' ? 'selected' : ''}>Snijwaar (g)</option>
-							<option value="whole" ${data.unitType === 'whole' ? 'selected' : ''}>1 hele</option>
+							<option value="whole" ${data.unitType === 'whole' ? 'selected' : ''}>Stuk (hele/¼/½…)</option>
 							<option value="half" ${data.unitType === 'half' ? 'selected' : ''}>1 halve</option>
 							<option value="bag" ${data.unitType === 'bag' ? 'selected' : ''}>Zakje(s)</option>
 							<option value="slices" ${data.unitType === 'slices' ? 'selected' : ''}>Sneetjes</option>
 						</select>
 						<input type="number" min="1" max="500" placeholder="Aantal" value="${escapeHtml(String(defaultCountVal))}"
 							class="plate-cheese-unit-count w-16 px-2 py-1.5 bg-white border border-stone-300 rounded-lg text-xs font-mono focus:outline-none focus:ring-2 focus:ring-amber-500 ${showCountInput ? '' : 'hidden'}">
+					</div>
+					<div class="col-span-12 sm:col-span-3">
+						<input type="text" placeholder="Opmerking (bv. ¼ klein kaasje)" value="${escapeHtml(data.note || '')}"
+							class="plate-cheese-note w-full px-3 py-1.5 bg-white border border-stone-300 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-amber-500">
 					</div>
 					<div class="col-span-12 sm:col-span-1 flex justify-end">
 						<button type="button" onclick="this.closest('.plate-cheese-editor-row').remove(); plateUpdateEditorTotalWeight();"
@@ -6813,7 +6851,8 @@
 				const persons = parseInt(document.getElementById('plate-field-persons').value, 10);
 				const board = document.getElementById('plate-field-board').value.trim();
 				const subtitle = document.getElementById('plate-field-subtitle').value.trim();
-				const garnish = document.getElementById('plate-field-garnish').value.trim();
+				const garnishItems = parseGarnishItems(document.getElementById('plate-field-garnish').value);
+				const garnish = garnishItemsToText(garnishItems);
 				if (!name) {
 					showToast('Vul een naam in voor de schotel.');
 					return;
@@ -6851,19 +6890,19 @@
 					const cUnit = r.querySelector('.plate-cheese-unit').value;
 					const cCountRaw = Number(r.querySelector('.plate-cheese-unit-count').value) || 1;
 					let unitCount = 0;
-					let note = '';
+					let note = (r.querySelector('.plate-cheese-note')?.value || '').trim();
 					if (cUnit === 'whole') {
 						unitCount = 1;
-						note = '1 hele';
+						if (!note) note = '1 hele';
 					} else if (cUnit === 'half') {
 						unitCount = 0.5;
-						note = '1 halve';
+						if (!note) note = '1 halve';
 					} else if (cUnit === 'bag') {
 						unitCount = cCountRaw;
-						note = `${cCountRaw} ${cCountRaw === 1 ? 'zakje' : 'zakjes'}`;
+						if (!note) note = `${cCountRaw} ${cCountRaw === 1 ? 'zakje' : 'zakjes'}`;
 					} else if (cUnit === 'slices') {
 						unitCount = cCountRaw;
-						note = `${cCountRaw} sneetjes (± ${cWeight} gr)`;
+						if (!note) note = `${cCountRaw} sneetjes (± ${cWeight} gr)`;
 					}
 					return {
 						name: cName,
@@ -6882,6 +6921,7 @@
 					persons,
 					board,
 					garnish,
+					garnishItems,
 					cheeses,
 				};
 				if (existingId) {
