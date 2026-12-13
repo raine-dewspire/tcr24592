@@ -899,7 +899,7 @@
 					<div class="bg-white rounded-2xl shadow-sm border-2 border-emerald-500 p-5 flex flex-col justify-between">
 						<span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Totaalbedrag bestellingen</span>
 						<p id="stat-kpi-revenue" class="text-3xl font-extrabold text-stone-900 mt-1">€ 0,00</p>
-						<p id="stat-kpi-revenue-sub" class="text-xs text-stone-500 mt-3 pt-2 border-t border-emerald-100">Excl. cadeaubonnen, huur en waarborg</p>
+						<p id="stat-kpi-revenue-sub" class="text-xs text-stone-500 mt-3 pt-2 border-t border-emerald-100">Incl. €10 huur per toestel; excl. cadeaubonnen en waarborg</p>
 					</div>
 					<div class="card flex flex-col justify-between">
 						<span class="text-[11px] font-bold uppercase tracking-wider text-stone-400">Cadeaubonnen</span>
@@ -1401,8 +1401,8 @@
 				'Geschenkset met compotes & kaasmessen': [34.50, 'stuk'], 'Truffelgeschenkset': [22.50, 'stuk'],
 				'Franse kaaspuzzel': [49.00, 'stuk'], 'Girolle met een halve Tête de Moine AOP': [49.00, 'stuk'],
 				'Cadeaubon': [0, 'cadeaubon'],
-				'Fonduestel': [0, 'geen'], 'Raclette toestel - Halfbol': [0, 'geen'],
-				'Raclette toestel - Kwartbol': [0, 'geen'],
+				'Fonduestel': [10.00, 'stuk'], 'Raclette toestel - Halfbol': [10.00, 'stuk'],
+				'Raclette toestel - Kwartbol': [10.00, 'stuk'],
 			};
 			let productPrices = {};
 			function priceEntryFor(name) {
@@ -5322,7 +5322,7 @@
 				document.getElementById('stat-kpi-revenue').textContent = formatEuro(revenueTotal);
 				document.getElementById('stat-kpi-revenue-sub').innerHTML = unknownPriceNames.size
 					? `<span class="text-rose-700 font-bold">⚠️ prijs onbekend: ${escapeHtml([...unknownPriceNames].join(', '))}</span>`
-					: 'Excl. cadeaubonnen, huur en waarborg';
+					: 'Incl. €10 huur per toestel; excl. cadeaubonnen en waarborg';
 				document.getElementById('stat-kpi-cadeaubon').textContent = formatEuro(cadeaubonTotalAll);
 				document.getElementById('stat-kpi-cadeaubon-sub').textContent = `${cadeaubonCountAll} cadeaubon${cadeaubonCountAll === 1 ? '' : 'nen'} (apart geteld)`;
 
