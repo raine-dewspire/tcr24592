@@ -6236,7 +6236,8 @@
 					if (m) { units = Number(m[1].replace(',', '.')) || 1; s = m[2].trim(); }
 				}
 				s = s.replace(/\b(heel|hele|volledig|volledige)\b/g, '').replace(/\s+/g, ' ').trim();
-				s = s.replace(/kaasjes$/, 'kaasje').replace(/roosjes$/, 'roos');
+				s = s.replace(/kaasjes$/, 'kaasje').replace(/roosjes$/, 'roos')
+						.replace(/\bkleine\b/g, 'klein').replace(/\bgrote\b/g, 'groot');
 				if (!s) s = 'hele';
 				return { label: s, units };
 			}
@@ -6248,7 +6249,7 @@
 						const rounded = Math.round(units * 100) / 100;
 						return Number.isInteger(rounded)
 							? `${rounded}× ${label}`
-							: `${fmt(rounded)}× ${label} → ${Math.ceil(rounded)} bestellen`;
+							: `${fmt(rounded)}× ${label} (${Math.ceil(rounded)} bestellen)`;
 					});
 				return parts.join(', ');
 			}
