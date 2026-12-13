@@ -838,6 +838,16 @@
 						</div>
 					</div>
 					<p id="search-busy-warning" class="text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-300 rounded-xl px-3 py-2 mt-4 hidden"></p>
+					<div class="flex flex-wrap items-center gap-2 mt-4">
+						<span class="text-xs font-semibold text-stone-700">Productielijst periode: <span class="text-stone-500">(leeg = gekozen afhaaldatum hierboven)</span></span>
+						<label class="flex items-center gap-1.5 text-xs text-stone-500">van
+							<input id="prod-from-date" type="date" class="border border-stone-300 rounded-lg px-2 py-1 text-sm text-stone-800" />
+						</label>
+						<label class="flex items-center gap-1.5 text-xs text-stone-500">t.e.m.
+							<input id="prod-until-date" type="date" class="border border-stone-300 rounded-lg px-2 py-1 text-sm text-stone-800" />
+						</label>
+						<button type="button" onclick="document.getElementById('prod-from-date').value=''; document.getElementById('prod-until-date').value='';" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700">Wissen</button>
+					</div>
 					<div class="flex flex-wrap items-center gap-3 mt-4 pt-4 border-t border-stone-100">
 						<span class="text-xs font-semibold text-stone-700 shrink-0">🖍️ Fluo stift voor deze dag:</span>
 						<div id="day-marker-colors-container" class="flex flex-wrap items-center gap-2"></div>
@@ -4134,12 +4144,25 @@
 
 			function downloadProductionListPDF() {
 				const isoDate = document.getElementById('search-date').value;
-				if (!isoDate) {
-					showToast('Selecteer eerst een afhaaldatum.');
+				const fromDate = document.getElementById('prod-from-date')?.value || '';
+				const untilDate = document.getElementById('prod-until-date')?.value || '';
+				const useRange = Boolean(fromDate || untilDate);
+				if (!useRange && !isoDate) {
+					showToast('Selecteer eerst een afhaaldatum of een periode.');
 					return;
 				}
+				if (fromDate && untilDate && fromDate > untilDate) {
+					showToast('De van-datum ligt na de t.e.m.-datum.');
+					return;
+				}
+				const periodLabel = useRange
+					? `${fromDate ? 'van ' + formatDisplayDate(fromDate) : ''}${fromDate && untilDate ? ' ' : ''}${untilDate ? 't.e.m. ' + formatDisplayDate(untilDate) : ''}`
+					: formatDisplayDate(isoDate);
 
-				const dayOrders = getDayOrders(isoDate);
+				const dayOrders = useRange
+					? sortOrdersByBookAndPage(orders.filter((o) =>
+						(!fromDate || o.date >= fromDate) && (!untilDate || o.date <= untilDate)))
+					: getDayOrders(isoDate);
 				const flatLines = [];
 
 				dayOrders.forEach((o) => {
@@ -4183,7 +4206,7 @@
 
 				if (flatLines.length === 0) {
 					showToast(
-						`Geen productieregels op ${formatDisplayDate(isoDate)}.`,
+						`Geen productieregels ${useRange ? 'in periode ' + periodLabel : 'op ' + periodLabel}.`,
 					);
 					return;
 				}
@@ -4361,7 +4384,7 @@
 						doc.setFontSize(9.5);
 						doc.setTextColor(251, 191, 36);
 						doc.text(
-							`PRODUCTIELIJST — ${formatDisplayDate(isoDate)}`,
+							`PRODUCTIELIJST — ${periodLabel}`,
 							marginX + 2.2,
 							curY + 4.8,
 						);
@@ -4587,7 +4610,9 @@
 					}
 				});
 
-				const fileName = `Productielijst_${formatDateDDMMYYYY(isoDate)}.pdf`;
+				const fileName = useRange
+					? `Productielijst_${fromDate ? 'van_' + formatDateDDMMYYYY(fromDate) : ''}${fromDate && untilDate ? '_' : ''}${untilDate ? 'tem_' + formatDateDDMMYYYY(untilDate) : ''}.pdf`
+					: `Productielijst_${formatDateDDMMYYYY(isoDate)}.pdf`;
 
 				downloadPdfBlob(doc, fileName, `Productielijst PDF klaar (${groups.length} producten, ${flatLines.length} regels):`);
 			}
