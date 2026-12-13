@@ -830,6 +830,13 @@
 							</button>
 							<button
 								type="button"
+								onclick="downloadShoppingListPDF()"
+								class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm shadow-sm"
+							>
+								🛒 Download Bestellijst overige producten
+							</button>
+							<button
+								type="button"
 								onclick="downloadProductionListPDF()"
 								class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm shadow-sm"
 							>
@@ -4615,6 +4622,91 @@
 					: `Productielijst_${formatDateDDMMYYYY(isoDate)}.pdf`;
 
 				downloadPdfBlob(doc, fileName, `Productielijst PDF klaar (${groups.length} producten, ${flatLines.length} regels):`);
+			}
+
+
+			// Bestellijst voor alles wat NIET op de Kaasplanken-bestellijst staat:
+			// los bestelde producten (wijnen, kroketten, brood, geschenken...).
+			// Schotels/planken, fondue, raclette en toestellen staan al op
+			// tab 4 (ingredienten/schattingen) en worden hier overgeslagen.
+			function downloadShoppingListPDF() {
+				const fromDate = document.getElementById('prod-from-date')?.value || '';
+				const untilDate = document.getElementById('prod-until-date')?.value || '';
+				if (fromDate && untilDate && fromDate > untilDate) {
+					showToast('De van-datum ligt na de t.e.m.-datum.');
+					return;
+				}
+				const periodLabel = (fromDate || untilDate)
+					? `${fromDate ? 'van ' + formatDisplayDate(fromDate) : ''}${fromDate && untilDate ? ' ' : ''}${untilDate ? 't.e.m. ' + formatDisplayDate(untilDate) : ''}`
+					: 'alle bestellingen';
+				const inRange = orders.filter((o) =>
+					(!fromDate || o.date >= fromDate) && (!untilDate || o.date <= untilDate));
+				const map = new Map();
+				inRange.forEach((o) => {
+					(o.items || []).forEach((it) => {
+						const name = String(it.product || '').trim();
+						if (!name) return;
+						if (name.toLowerCase() === 'cadeaubon') return;
+						if (classifyProductForPersons(name) !== 'overige') return;
+						const key = name.toLowerCase();
+						if (!map.has(key)) map.set(key, { name, qty: 0, persons: 0, freeQty: 0, notes: 0 });
+						const e = map.get(key);
+						const qty = Number(it.qty) || 0;
+						e.qty += qty;
+						if (it.free) e.freeQty += qty;
+						if (Number(it.persons) > 0) e.persons += Number(it.persons) * qty;
+						if (it.note && String(it.note).trim()) e.notes += 1;
+					});
+				});
+				const rows = [...map.values()].sort((a, b) => b.qty - a.qty || a.name.localeCompare(b.name, 'nl'));
+				if (rows.length === 0) {
+					showToast(`Geen overige producten ${periodLabel}.`);
+					return;
+				}
+				const doc = createPdfDoc();
+				if (!doc) { showToast('jsPDF kon niet worden geladen.'); return; }
+				const pageWidth = doc.internal.pageSize.getWidth();
+				const pageHeight = doc.internal.pageSize.getHeight();
+				const marginX = 12, tableWidth = pageWidth - marginX * 2;
+				const colX = [marginX, marginX + tableWidth - 62, marginX + tableWidth - 34];
+				let y = 12;
+				const drawHeader = (yy) => {
+					doc.setFillColor(28, 25, 23); doc.rect(marginX, yy, tableWidth, 7.2, 'F');
+					doc.setFont('helvetica', 'bold'); doc.setFontSize(9.5); doc.setTextColor(251, 191, 36);
+					doc.text(`BESTELLIJST OVERIGE PRODUCTEN — ${periodLabel}`, marginX + 2.2, yy + 4.8);
+					doc.setFont('helvetica', 'normal'); doc.setFontSize(7.4); doc.setTextColor(231, 229, 228);
+					doc.text(`${rows.length} producten • ${inRange.length} bestellingen`, marginX + tableWidth - 2.2, yy + 4.8, { align: 'right' });
+					yy += 8.4;
+					doc.setFillColor(238, 235, 229); doc.rect(marginX, yy, tableWidth, 5.5, 'F');
+					doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5); doc.setTextColor(28, 25, 25);
+					doc.text('Product', colX[0] + 2, yy + 3.8);
+					doc.text('Te bestellen', colX[1] + 26, yy + 3.8, { align: 'right' });
+					doc.text('Opmerking', colX[2] + 2, yy + 3.8);
+					return yy + 5.5;
+				};
+				y = drawHeader(y);
+				rows.forEach((r) => {
+					const noteParts = [];
+					if (r.persons > 0) noteParts.push(`${r.persons} pers.`);
+					if (r.freeQty > 0) noteParts.push(`waarvan ${r.freeQty} gratis`);
+					if (r.notes > 0) noteParts.push(`${r.notes} met opmerking (zie productielijst)`);
+					const nameLines = doc.splitTextToSize(r.name, tableWidth - 66);
+					const noteLines = noteParts.length ? doc.splitTextToSize(noteParts.join(', '), 30) : [];
+					const rowH = Math.max(6, Math.max(nameLines.length, noteLines.length) * 4.2 + 1.8);
+					if (y + rowH > pageHeight - 10) { doc.addPage(); y = drawHeader(12); }
+					doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(25, 25, 25);
+					doc.text(nameLines, colX[0] + 2, y + 4.2);
+					doc.setFont('helvetica', 'bold');
+					doc.text(`${r.qty} stuks`, colX[1] + 26, y + 4.2, { align: 'right' });
+					doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(90, 90, 90);
+					if (noteLines.length) doc.text(noteLines, colX[2] + 2, y + 4.2);
+					doc.setDrawColor(220, 220, 220); doc.line(marginX, y + rowH, marginX + tableWidth, y + rowH);
+					y += rowH;
+				});
+				const fileName = (fromDate || untilDate)
+					? `Bestellijst_overige_${fromDate ? 'van_' + formatDateDDMMYYYY(fromDate) : ''}${fromDate && untilDate ? '_' : ''}${untilDate ? 'tem_' + formatDateDDMMYYYY(untilDate) : ''}.pdf`
+					: 'Bestellijst_overige_alle_bestellingen.pdf';
+				downloadPdfBlob(doc, fileName, `Bestellijst overige producten klaar (${rows.length} producten):`);
 			}
 
 			function renderCatalogList() {
