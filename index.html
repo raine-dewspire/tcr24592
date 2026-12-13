@@ -635,7 +635,15 @@
 								</p>
 							</div>
 
-							<div id="draft-total" class="mt-4 rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 text-sm"></div>
+							<div class="mt-4 flex flex-wrap items-center gap-2">
+								<span class="text-xs font-bold uppercase text-stone-500">Korting:</span>
+								<button type="button" data-discount="0" onclick="setDraftDiscount(0)" class="discount-btn px-3 py-1.5 rounded-lg text-xs font-bold border-2 border-emerald-600 bg-emerald-600 text-white shadow-sm">Geen</button>
+								<button type="button" data-discount="5" onclick="setDraftDiscount(5)" class="discount-btn px-3 py-1.5 rounded-lg text-xs font-bold border-2 border-stone-200 bg-stone-50 text-stone-600 hover:border-emerald-400">5%</button>
+								<button type="button" data-discount="10" onclick="setDraftDiscount(10)" class="discount-btn px-3 py-1.5 rounded-lg text-xs font-bold border-2 border-stone-200 bg-stone-50 text-stone-600 hover:border-emerald-400">10%</button>
+								<button type="button" data-discount="15" onclick="setDraftDiscount(15)" class="discount-btn px-3 py-1.5 rounded-lg text-xs font-bold border-2 border-stone-200 bg-stone-50 text-stone-600 hover:border-emerald-400">15%</button>
+								<button type="button" data-discount="20" onclick="setDraftDiscount(20)" class="discount-btn px-3 py-1.5 rounded-lg text-xs font-bold border-2 border-stone-200 bg-stone-50 text-stone-600 hover:border-emerald-400">20%</button>
+							</div>
+							<div id="draft-total" class="mt-3 rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 text-sm"></div>
 
 							<div
 								class="mt-6 pt-4 border-t border-stone-200 flex flex-wrap items-center justify-between gap-3"
@@ -1407,7 +1415,7 @@
 			}
 			// Totaal van een lijst regels. Cadeaubonnen apart; onbekende prijs
 			// wordt gemeld (unknown), nooit stil als €0 geteld.
-			function orderTotals(items) {
+			function orderTotals(items, discountPct) {
 				let total = 0, cadeaubonTotal = 0, cadeaubonCount = 0;
 				const unknown = [];
 				(items || []).forEach((it) => {
@@ -1437,11 +1445,15 @@
 						total += price * qty;
 					}
 				});
-				return { total, cadeaubonTotal, cadeaubonCount, unknown };
+				const pct = Math.min(100, Math.max(0, Number(discountPct) || 0));
+				const discountAmount = total * pct / 100;
+				return { total: total - discountAmount, grossTotal: total, discountPct: pct, discountAmount, cadeaubonTotal, cadeaubonCount, unknown };
 			}
-			function orderTotalHtml(items) {
-				const t = orderTotals(items);
-				let html = `<span class="font-extrabold text-stone-900">Totaal: ${formatEuro(t.total)}</span>`;
+			function orderTotalHtml(items, discountPct) {
+				const t = orderTotals(items, discountPct);
+				let html = t.discountPct > 0
+					? `<span class="text-stone-500 line-through">${formatEuro(t.grossTotal)}</span> <span class="font-bold text-emerald-700">−${t.discountPct}% korting (−${formatEuro(t.discountAmount)})</span> <span class="font-extrabold text-stone-900">Totaal: ${formatEuro(t.total)}</span>`
+					: `<span class="font-extrabold text-stone-900">Totaal: ${formatEuro(t.total)}</span>`;
 				if (t.cadeaubonTotal > 0)
 					html += ` <span class="text-stone-500">+ cadeaubon ${formatEuro(t.cadeaubonTotal)}</span>`;
 				if (t.unknown.length)
@@ -1777,6 +1789,7 @@
 			let plateList = [];
 			let draftItems = [];
 			let isPaid = true;
+			let draftDiscountPct = 0;
 			let toastTimer = null;
 			let cloudConfig = { ...HARDCODED_CLOUD_CONFIG };
 			let driveAccessToken = null;
@@ -3150,12 +3163,24 @@
 				document.getElementById('customer-phone').value =
 					existing.customerPhone || '';
 				setPaidStatus(Boolean(existing.paid));
+				setDraftDiscount(Number(existing.discountPct) || 0);
 				draftItems = JSON.parse(JSON.stringify(existing.items || []));
 				renderDraftItems();
 				onCustomerPhoneInput();
 				showToast(
 					`Bestelling ${existing.book}${existing.page} geladen.`,
 				);
+			}
+
+			function setDraftDiscount(pct) {
+				draftDiscountPct = Number(pct) || 0;
+				document.querySelectorAll('.discount-btn').forEach((b) => {
+					const active = Number(b.dataset.discount) === draftDiscountPct;
+					b.className = 'discount-btn px-3 py-1.5 rounded-lg text-xs font-bold border-2 ' +
+						(active ? 'border-emerald-600 bg-emerald-600 text-white shadow-sm'
+						        : 'border-stone-200 bg-stone-50 text-stone-600 hover:border-emerald-400');
+				});
+				renderDraftTotal();
 			}
 
 			function setPaidStatus(paid) {
@@ -3304,7 +3329,7 @@
 				const el = document.getElementById('draft-total');
 				if (!el) return;
 				el.innerHTML = draftItems.length
-					? orderTotalHtml(draftItems)
+					? orderTotalHtml(draftItems, draftDiscountPct)
 					: '<span class="text-stone-400 italic">Totaal verschijnt hier zodra je producten toevoegt.</span>';
 			}
 
@@ -3402,6 +3427,7 @@
 				if (_hint) { _hint.classList.add('hidden'); _hint.textContent = ''; }
 				draftItems = [];
 				setPaidStatus(true);
+				setDraftDiscount(0);
 				renderDraftItems();
 				onBookContextChange();
 			}
@@ -3441,6 +3467,7 @@
 					customerName,
 					customerPhone,
 					paid: isPaid,
+					discountPct: draftDiscountPct,
 					items: validItems,
 					updatedAt: new Date().toISOString(),
 				};
@@ -3561,7 +3588,7 @@
               </div>
             </div>
             <ul class="mt-2.5 space-y-1">${itemsHtml}</ul>
-            <div class="mt-2.5 pt-2 border-t border-stone-100 text-xs">${orderTotalHtml(o.items)}</div>
+            <div class="mt-2.5 pt-2 border-t border-stone-100 text-xs">${orderTotalHtml(o.items, o.discountPct)}</div>
           </div>
 
           <div class="pt-2.5 border-t border-stone-100 flex flex-wrap items-center justify-between gap-2">
@@ -3600,6 +3627,7 @@
 				document.getElementById('customer-phone').value =
 					ord.customerPhone || '';
 				setPaidStatus(Boolean(ord.paid));
+				setDraftDiscount(Number(ord.discountPct) || 0);
 				draftItems = JSON.parse(JSON.stringify(ord.items || []));
 				onBookContextChange();
 				renderDraftItems();
@@ -4042,7 +4070,7 @@
 							(it) => `
           <div class="text-sm py-0.5">
             <div>
-              <strong>${it.qty}x</strong> ${it.persons ? `<strong>${it.persons}p</strong> ` : ''}${escapeHtml(it.product)}
+              <strong>${it.qty}x</strong> ${it.persons ? `<strong>${it.persons}p</strong> ` : ''}${escapeHtml(it.product)}${Number(it.amount) > 0 ? ` <strong>t.w.v. ${formatEuro(it.amount)}</strong>` : ''}
             </div>
             ${it.note ? `<div style="padding-left: 16px; color: #b91c1c; font-weight: 600;"><em>-- ${escapeHtml(it.note)}</em></div>` : ''}
           </div>
@@ -4106,7 +4134,17 @@
 								rawPersons !== '' && !Number.isNaN(rawPersons)
 									? rawPersons
 									: '',
-							opmerking: it.note ? String(it.note).trim() : '',
+							// Cadeaubonbedrag staat in het amount-veld, niet meer in
+						// de opmerking — toon het hier toch, anders weet de
+						// productie niet welke bon klaar te leggen.
+						opmerking: [
+							Number(it.amount) > 0
+								? `t.w.v. ${formatEuro(it.amount)}`
+								: '',
+							it.note ? String(it.note).trim() : '',
+						]
+							.filter(Boolean)
+							.join(' — '),
 							book: String(o.book || '').trim(),
 							page: Number(o.page) || 0,
 						});
@@ -4965,6 +5003,7 @@
 					customerName: String(o.customerName ?? ''),
 					customerPhone: String(o.customerPhone ?? ''),
 					paid: Boolean(o.paid),
+					discountPct: Math.min(100, Math.max(0, Number(o.discountPct) || 0)),
 					pickedUp: undefined, // afhaalstatus bestaat niet meer; oude data raakt het veld kwijt
 					items: items
 						.filter((it) => it && typeof it === 'object')
@@ -5271,7 +5310,7 @@
 				let revenueTotal = 0, cadeaubonTotalAll = 0, cadeaubonCountAll = 0;
 				const unknownPriceNames = new Set();
 				orders.forEach((ord) => {
-					const t = orderTotals(ord.items);
+					const t = orderTotals(ord.items, ord.discountPct);
 					revenueTotal += t.total;
 					cadeaubonTotalAll += t.cadeaubonTotal;
 					cadeaubonCountAll += t.cadeaubonCount;
