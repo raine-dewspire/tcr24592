@@ -642,6 +642,7 @@
 								<button type="button" data-discount="10" onclick="setDraftDiscount(10)" class="discount-btn px-3 py-1.5 rounded-lg text-xs font-bold border-2 border-stone-200 bg-stone-50 text-stone-600 hover:border-emerald-400">10%</button>
 								<button type="button" data-discount="15" onclick="setDraftDiscount(15)" class="discount-btn px-3 py-1.5 rounded-lg text-xs font-bold border-2 border-stone-200 bg-stone-50 text-stone-600 hover:border-emerald-400">15%</button>
 								<button type="button" data-discount="20" onclick="setDraftDiscount(20)" class="discount-btn px-3 py-1.5 rounded-lg text-xs font-bold border-2 border-stone-200 bg-stone-50 text-stone-600 hover:border-emerald-400">20%</button>
+								<span class="inline-flex items-center gap-1 ml-1"><span class="text-xs font-bold text-stone-500">of €</span><input type="number" id="draft-discount-eur" min="0" step="0.01" placeholder="0,00" oninput="setDraftDiscountEur(this.value)" class="w-20 rounded-lg border border-stone-300 px-2 py-1.5 text-xs font-bold bg-white" /></span>
 							</div>
 							<div id="draft-total" class="mt-3 rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 text-sm"></div>
 
@@ -1415,7 +1416,7 @@
 			}
 			// Totaal van een lijst regels. Cadeaubonnen apart; onbekende prijs
 			// wordt gemeld (unknown), nooit stil als €0 geteld.
-			function orderTotals(items, discountPct) {
+			function orderTotals(items, discountPct, discountEur) {
 				let total = 0, cadeaubonTotal = 0, cadeaubonCount = 0;
 				const unknown = [];
 				(items || []).forEach((it) => {
@@ -1447,16 +1448,18 @@
 					}
 				});
 				const pct = Math.min(100, Math.max(0, Number(discountPct) || 0));
+				const eur = Math.max(0, Number(discountEur) || 0);
 				// Afronden op centen: anders kan bruto − korting op het
 				// scherm 1 cent verschillen van het getoonde totaal
 				// (bv. € 6,50 − 5% toonde −€ 0,33 en totaal € 6,18).
-				const discountAmount = Math.round(total * pct) / 100;
-				return { total: total - discountAmount, grossTotal: total, discountPct: pct, discountAmount, cadeaubonTotal, cadeaubonCount, unknown };
+				const discountAmount = Math.min(total, Math.round(total * pct) / 100 + eur);
+				return { total: total - discountAmount, grossTotal: total, discountPct: pct, discountEur: eur, discountAmount, cadeaubonTotal, cadeaubonCount, unknown };
 			}
-			function orderTotalHtml(items, discountPct) {
-				const t = orderTotals(items, discountPct);
-				let html = t.discountPct > 0
-					? `<span class="text-stone-500 line-through">${formatEuro(t.grossTotal)}</span> <span class="font-bold text-emerald-700">−${t.discountPct}% korting (−${formatEuro(t.discountAmount)})</span> <span class="font-extrabold text-stone-900">Totaal: ${formatEuro(t.total)}</span>`
+			function orderTotalHtml(items, discountPct, discountEur) {
+				const t = orderTotals(items, discountPct, discountEur);
+				const kortingLabel = [t.discountPct > 0 ? `−${t.discountPct}%` : '', t.discountEur > 0 ? `−${formatEuro(t.discountEur)}` : ''].filter(Boolean).join(' ');
+				let html = t.discountAmount > 0
+					? `<span class="text-stone-500 line-through">${formatEuro(t.grossTotal)}</span> <span class="font-bold text-emerald-700">${kortingLabel} korting (−${formatEuro(t.discountAmount)})</span> <span class="font-extrabold text-stone-900">Totaal: ${formatEuro(t.total)}</span>`
 					: `<span class="font-extrabold text-stone-900">Totaal: ${formatEuro(t.total)}</span>`;
 				if (t.cadeaubonTotal > 0)
 					html += ` <span class="text-stone-500">+ cadeaubon ${formatEuro(t.cadeaubonTotal)}</span>`;
@@ -1794,6 +1797,7 @@
 			let draftItems = [];
 			let isPaid = true;
 			let draftDiscountPct = 0;
+			let draftDiscountEur = 0;
 			let toastTimer = null;
 			let cloudConfig = { ...HARDCODED_CLOUD_CONFIG };
 			let driveAccessToken = null;
@@ -3168,12 +3172,22 @@
 					existing.customerPhone || '';
 				setPaidStatus(Boolean(existing.paid));
 				setDraftDiscount(Number(existing.discountPct) || 0);
+				draftDiscountEur = Math.max(0, Number(existing.discountEur) || 0); syncDiscountEurInput();
 				draftItems = JSON.parse(JSON.stringify(existing.items || []));
 				renderDraftItems();
 				onCustomerPhoneInput();
 				showToast(
 					`Bestelling ${existing.book}${existing.page} geladen.`,
 				);
+			}
+
+			function setDraftDiscountEur(v) {
+				draftDiscountEur = Math.max(0, Number(String(v).replace(',', '.')) || 0);
+				renderDraftTotal();
+			}
+			function syncDiscountEurInput() {
+				const el = document.getElementById('draft-discount-eur');
+				if (el) el.value = draftDiscountEur > 0 ? draftDiscountEur : '';
 			}
 
 			function setDraftDiscount(pct) {
@@ -3338,7 +3352,7 @@
 				const el = document.getElementById('draft-total');
 				if (!el) return;
 				el.innerHTML = draftItems.length
-					? orderTotalHtml(draftItems, draftDiscountPct)
+					? orderTotalHtml(draftItems, draftDiscountPct, draftDiscountEur)
 					: '<span class="text-stone-400 italic">Totaal verschijnt hier zodra je producten toevoegt.</span>';
 			}
 
@@ -3438,6 +3452,7 @@
 				draftItems = [];
 				setPaidStatus(true);
 				setDraftDiscount(0);
+				draftDiscountEur = 0; syncDiscountEurInput();
 				renderDraftItems();
 				onBookContextChange();
 			}
@@ -3478,6 +3493,7 @@
 					customerPhone,
 					paid: isPaid,
 					discountPct: draftDiscountPct,
+					discountEur: draftDiscountEur,
 					items: validItems,
 					updatedAt: new Date().toISOString(),
 				};
@@ -3599,7 +3615,7 @@
               </div>
             </div>
             <ul class="mt-2.5 space-y-1">${itemsHtml}</ul>
-            <div class="mt-2.5 pt-2 border-t border-stone-100 text-xs">${orderTotalHtml(o.items, o.discountPct)}</div>
+            <div class="mt-2.5 pt-2 border-t border-stone-100 text-xs">${orderTotalHtml(o.items, o.discountPct, o.discountEur)}</div>
           </div>
 
           <div class="pt-2.5 border-t border-stone-100 flex flex-wrap items-center justify-between gap-2">
@@ -3639,6 +3655,7 @@
 					ord.customerPhone || '';
 				setPaidStatus(Boolean(ord.paid));
 				setDraftDiscount(Number(ord.discountPct) || 0);
+				draftDiscountEur = Math.max(0, Number(ord.discountEur) || 0); syncDiscountEurInput(); renderDraftTotal();
 				draftItems = JSON.parse(JSON.stringify(ord.items || []));
 				onBookContextChange();
 				renderDraftItems();
@@ -5017,6 +5034,7 @@
 					customerPhone: String(o.customerPhone ?? ''),
 					paid: Boolean(o.paid),
 					discountPct: Math.min(100, Math.max(0, Number(o.discountPct) || 0)),
+					discountEur: Math.max(0, Number(o.discountEur) || 0),
 					pickedUp: undefined, // afhaalstatus bestaat niet meer; oude data raakt het veld kwijt
 					items: items
 						.filter((it) => it && typeof it === 'object')
@@ -5324,7 +5342,7 @@
 				let revenueTotal = 0, cadeaubonTotalAll = 0, cadeaubonCountAll = 0;
 				const unknownPriceNames = new Set();
 				orders.forEach((ord) => {
-					const t = orderTotals(ord.items, ord.discountPct);
+					const t = orderTotals(ord.items, ord.discountPct, ord.discountEur);
 					revenueTotal += t.total;
 					cadeaubonTotalAll += t.cadeaubonTotal;
 					cadeaubonCountAll += t.cadeaubonCount;
