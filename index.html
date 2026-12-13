@@ -2119,6 +2119,10 @@
 			// de basislijn vastleggen. Vergelijken gebeurt met Drive-tijden
 			// onderling, nooit met de toestelklok.
 			let pushConflictAcknowledged = false;
+			// Benjamin is voorlopig de enige gebruiker: gewoon opslaan, geen
+			// conflict-dialoog bij elke wijziging. Zet op true zodra meerdere
+			// toestellen tegelijk bestellingen invoeren.
+			const SYNC_CONFLICT_DIALOGS = false;
 			let drivePushQueue = Promise.resolve();
 			// Basislijn ook in het geheugen: als localStorage vol zit en het
 			// record niet bewaard raakt, mag dit toestel zijn eigen laatste
@@ -2126,8 +2130,24 @@
 			// blijven melden.
 			let lastSyncRecordMemory = null;
 
-			function localDataFingerprint() {
+			function dataFingerprint(data) {
 				const json = JSON.stringify({
+					orders: data.orders,
+					products: data.products,
+					productDefaults: data.productDefaults,
+					dayMarkerColors: data.dayMarkerColors,
+					plates: data.plates,
+					estimateSettings: data.estimateSettings,
+				});
+				let hash = 5381;
+				for (let i = 0; i < json.length; i++) {
+					hash = ((hash << 5) + hash + json.charCodeAt(i)) | 0;
+				}
+				return `${(hash >>> 0).toString(36)}:${json.length}`;
+			}
+
+			function localDataFingerprint() {
+				return dataFingerprint({
 					orders,
 					products,
 					productDefaults,
@@ -2135,11 +2155,6 @@
 					plates: plateList,
 					estimateSettings,
 				});
-				let hash = 5381;
-				for (let i = 0; i < json.length; i++) {
-					hash = ((hash << 5) + hash + json.charCodeAt(i)) | 0;
-				}
-				return `${(hash >>> 0).toString(36)}:${json.length}`;
 			}
 
 			function loadLastSyncRecord(fileId) {
@@ -2163,14 +2178,14 @@
 				return stored;
 			}
 
-			function saveLastSyncRecord({ fileId, modifiedTime, version, orderCount, payloadUpdatedAt }) {
+			function saveLastSyncRecord({ fileId, modifiedTime, version, orderCount, payloadUpdatedAt, fingerprint }) {
 				const rec = {
 					fileId,
 					modifiedTime: modifiedTime || null,
 					version: version || null,
 					orderCount,
 					payloadUpdatedAt: payloadUpdatedAt || null,
-					fingerprint: localDataFingerprint(),
+					fingerprint: fingerprint || localDataFingerprint(),
 					syncedAt: new Date().toISOString(),
 				};
 				lastSyncRecordMemory = rec;
@@ -2249,7 +2264,7 @@
 				if (record)
 					meta = await fetchDriveFileMeta(token, fileId).catch(() => null);
 				const payload = await readDriveFileContent(token, fileId);
-				if (record && localDataFingerprint() !== record.fingerprint) {
+				if (SYNC_CONFLICT_DIALOGS && record && localDataFingerprint() !== record.fingerprint) {
 					const cloudChanged = meta
 						? cloudChangedSinceLastSync(meta, record)
 						: false;
@@ -2334,7 +2349,7 @@
 				try {
 					const { token, fileId } = await getDriveFile();
 					const record = loadLastSyncRecord(fileId);
-					if (record) {
+					if (record && SYNC_CONFLICT_DIALOGS) {
 						const meta = await fetchDriveFileMeta(token, fileId);
 						if (cloudChangedSinceLastSync(meta, record)) {
 							if (!showFeedback && pushConflictAcknowledged) {
@@ -2354,10 +2369,24 @@
 							// "verandering" alleen Drive-metadata (modifiedTime/
 							// version uit het schrijfantwoord wijkt soms af van de
 							// metadata daarna) — geen dialoog, gewoon doorschrijven.
+							const cloudFingerprint = cloudPayload
+								? dataFingerprint({
+										orders: normalizeOrders(cloudPayload.orders || []),
+										products: cloudPayload.products,
+										productDefaults: cloudPayload.productDefaults,
+										dayMarkerColors: cloudPayload.dayMarkerColors,
+										plates: normalizePlates(cloudPayload.plates || []),
+										estimateSettings: cloudPayload.estimateSettings
+											? normalizeEstimateSettings(cloudPayload.estimateSettings)
+											: cloudPayload.estimateSettings,
+									})
+								: null;
 							const isOwnLastWrite =
 								!!cloudPayload &&
-								!!record.payloadUpdatedAt &&
-								cloudPayload.updatedAt === record.payloadUpdatedAt;
+								((!!record.payloadUpdatedAt &&
+									cloudPayload.updatedAt === record.payloadUpdatedAt) ||
+									cloudFingerprint === record.fingerprint ||
+									cloudFingerprint === localDataFingerprint());
 							if (!isOwnLastWrite) {
 							const ok = confirm(
 								'⚠️ De cloud is veranderd sinds dit toestel laatst synchroniseerde.\n\n' +
@@ -2388,6 +2417,7 @@
 						estimateSettings,
 						updatedAt: new Date().toISOString(),
 					};
+					const payloadFingerprint = dataFingerprint(payload);
 					const writeMeta = await writeDriveFileContent(token, fileId, payload);
 					// Basislijn altijd met verse metadata vastleggen: het
 					// schrijfantwoord kan een afwijkende modifiedTime/version
@@ -2401,8 +2431,9 @@
 							fileId,
 							modifiedTime: metaAfter.modifiedTime,
 							version: metaAfter.version,
-							orderCount: orders.length,
+							orderCount: payload.orders.length,
 							payloadUpdatedAt: payload.updatedAt,
+							fingerprint: payloadFingerprint,
 						});
 					pushConflictAcknowledged = false;
 					setSyncVisual('ok', `Online opgeslagen (${nowTimeStr()})`);
