@@ -997,7 +997,10 @@
 							<h3 class="sec-title">🚩 Vlaggetjes per soort</h3>
 							<p class="text-xs text-stone-500">Zoveel vlaggetjes schrijven per kaas-/vleessoort, over alle bestellingen samen — zo kun je ze in batch klaarmaken.</p>
 						</div>
-						<span id="stat-flags-total-badge" class="px-3 py-1 rounded-xl bg-amber-100 text-amber-900 font-bold text-xs">0 vlaggetjes</span>
+						<div class="flex items-center gap-2">
+							<span id="stat-flags-total-badge" class="px-3 py-1 rounded-xl bg-amber-100 text-amber-900 font-bold text-xs">0 vlaggetjes</span>
+							<button type="button" onclick="downloadFlagsListPDF()" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-stone-950 font-bold text-xs shadow-sm">⬇️ Printlijst (PDF)</button>
+						</div>
 					</div>
 					<div id="stat-flags-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-1.5 mt-3 text-sm"></div>
 				</div>
@@ -5800,6 +5803,59 @@
 					return `<tr class="border-b border-stone-100"><td class="px-2 py-1.5 font-semibold whitespace-nowrap">${label}</td>${cell(day.fondue, toestelStock.fondue)}${cell(day.halfbol, toestelStock.halfbol)}${cell(day.kwartbol, toestelStock.kwartbol)}<td class="px-2 py-1.5 text-center text-stone-500">${back > 0 ? back + ' terug vóór 10u' : '—'}</td></tr>`;
 				}).join('');
 				el.innerHTML = `<table class="w-full text-sm"><thead><tr class="text-xs text-stone-500 border-b border-stone-200"><th class="px-2 py-1.5 text-left">Dag</th><th class="px-2 py-1.5">Fonduestel (${toestelStock.fondue})</th><th class="px-2 py-1.5">Raclette halfbol (${toestelStock.halfbol})</th><th class="px-2 py-1.5">Raclette kwartbol (${toestelStock.kwartbol})</th><th class="px-2 py-1.5">Terug die ochtend</th></tr></thead><tbody>${rows}</tbody></table>`;
+			}
+
+			// Printlijst vlaggetjes per soort: afvinklijst om in batch te schrijven.
+			function downloadFlagsListPDF() {
+				const data = plateGetAggregatedData({ fromDate: '', untilDate: '' });
+				if (!data.flagsByType.length) { showToast('Nog geen vlaggetjes om te printen.'); return; }
+				const doc = createPdfDoc();
+				if (!doc) { showToast('jsPDF kon niet worden geladen.'); return; }
+				const pageWidth = doc.internal.pageSize.getWidth();
+				const pageHeight = doc.internal.pageSize.getHeight();
+				const marginX = 12;
+				const colW = (pageWidth - marginX * 2 - 8) / 2;
+				const rowH = 8;
+				let page = 1;
+				const drawHeader = () => {
+					doc.setFillColor(28, 25, 23);
+					doc.rect(marginX, 10, pageWidth - marginX * 2, 12, 'F');
+					doc.setFont('helvetica', 'bold');
+					doc.setFontSize(13);
+					doc.setTextColor(251, 191, 36);
+					doc.text('VLAGGETJES PER SOORT', marginX + 3, 18);
+					doc.setFont('helvetica', 'normal');
+					doc.setFontSize(9);
+					doc.setTextColor(231, 229, 228);
+					doc.text(`${data.totalFlags} vlaggetjes • ${data.flagsByType.length} soorten • ${data.totalPlatters} schotels • ${new Date().toLocaleDateString('nl-BE')}`, pageWidth - marginX - 3, 18, { align: 'right' });
+					doc.setFontSize(8.5);
+					doc.setTextColor(90, 90, 90);
+					doc.text('1 vlaggetje per kaas-/vleessoort op elke schotel. Vink af wat geschreven is.', marginX, 27);
+					return 31;
+				};
+				let y = drawHeader();
+				const rowsPerCol = Math.floor((pageHeight - y - 12) / rowH);
+				data.flagsByType.forEach(([name, count], i) => {
+					const col = Math.floor(i / rowsPerCol) % 2;
+					const row = i % rowsPerCol;
+					if (i > 0 && i % (rowsPerCol * 2) === 0) { doc.addPage(); page += 1; y = drawHeader(); }
+					const x = marginX + col * (colW + 8);
+					const yy = y + row * rowH;
+					if (row % 2 === 0) { doc.setFillColor(250, 250, 249); doc.rect(x, yy, colW, rowH, 'F'); }
+					doc.setDrawColor(168, 162, 158);
+					doc.setLineWidth(0.25);
+					doc.rect(x + 1.5, yy + 2, 4, 4, 'S');
+					doc.setFont('helvetica', 'normal');
+					doc.setFontSize(10);
+					doc.setTextColor(25, 25, 25);
+					const label = doc.splitTextToSize(name, colW - 24)[0];
+					doc.text(label, x + 8, yy + 5.6);
+					doc.setFont('helvetica', 'bold');
+					doc.text(`${count}x`, x + colW - 2, yy + 5.6, { align: 'right' });
+					doc.setDrawColor(231, 229, 228);
+					doc.line(x, yy + rowH, x + colW, yy + rowH);
+				});
+				downloadPdfBlob(doc, `Vlaggetjes_per_soort_${new Date().toISOString().slice(0, 10)}.pdf`, `Vlaggetjeslijst PDF klaar (${data.totalFlags} vlaggetjes, ${data.flagsByType.length} soorten):`);
 			}
 
 			function renderStatistics() {
