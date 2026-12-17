@@ -425,7 +425,6 @@
 							<label class="flex items-center justify-between gap-2">🎊 Confetti bij opslaan <input id="fluff-confetti" type="checkbox" class="w-5 h-5" onchange="setFluff('confetti', this.checked)" /></label>
 							<label class="flex items-center justify-between gap-2">🎄 Aftelklok in de kop <input id="fluff-countdown" type="checkbox" class="w-5 h-5" onchange="setFluff('countdown', this.checked)" /></label>
 							<label class="flex items-center justify-between gap-2">🔢 Animerende tellers in Statistieken <input id="fluff-counters" type="checkbox" class="w-5 h-5" onchange="setFluff('counters', this.checked)" /></label>
-							<label class="flex items-center justify-between gap-2">🔔 Geluidje bij opslaan <input id="fluff-sound" type="checkbox" class="w-5 h-5" onchange="setFluff('sound', this.checked)" /></label>
 							<label class="flex items-center justify-between gap-2">🥚 Kaasregen (tik 5× op het logo) <input id="fluff-egg" type="checkbox" class="w-5 h-5" onchange="setFluff('egg', this.checked)" /></label>
 							<label class="flex items-center justify-between gap-2">💡 Kaasweetje van de dag <input id="fluff-fact" type="checkbox" class="w-5 h-5" onchange="setFluff('fact', this.checked)" /></label>
 						</div>
@@ -960,6 +959,11 @@
 						<p class="text-xs text-stone-500 mt-3 pt-2 border-t border-stone-100">Som van alle aantallen (qty)</p>
 					</div>
 					<div class="card flex flex-col justify-between">
+						<span class="text-[11px] font-bold uppercase tracking-wider text-stone-400">🚩 Vlaggetjes</span>
+						<p id="stat-kpi-flags" class="text-3xl font-extrabold text-stone-900 mt-1">0</p>
+						<p id="stat-kpi-flags-sub" class="text-xs text-stone-500 mt-3 pt-2 border-t border-stone-100">1 per kaas-/vleessoort op elke schotel</p>
+					</div>
+					<div class="card flex flex-col justify-between">
 						<span class="text-[11px] font-bold uppercase tracking-wider text-stone-400">Betaald</span>
 						<p id="stat-kpi-paid" class="text-3xl font-extrabold text-stone-900 mt-1">0 van 0</p>
 						<div class="mt-3 pt-2 border-t border-stone-100">
@@ -983,6 +987,34 @@
 						<span class="text-[11px] font-bold uppercase tracking-wider text-stone-400">Gemiddeld per bestelling</span>
 						<p id="stat-kpi-avg" class="text-3xl font-extrabold text-stone-900 mt-1">0,0 pers.</p>
 						<p id="stat-kpi-avg-sub" class="text-xs text-stone-500 mt-3 pt-2 border-t border-stone-100">0,0 stuks per bestelling</p>
+					</div>
+				</div>
+
+				<!-- Vlaggetjes per soort -->
+				<div class="card card-spaced">
+					<div class="flex flex-wrap items-center justify-between gap-2">
+						<div>
+							<h3 class="sec-title">🚩 Vlaggetjes per soort</h3>
+							<p class="text-xs text-stone-500">Zoveel vlaggetjes schrijven per kaas-/vleessoort, over alle bestellingen samen — zo kun je ze in batch klaarmaken.</p>
+						</div>
+						<span id="stat-flags-total-badge" class="px-3 py-1 rounded-xl bg-amber-100 text-amber-900 font-bold text-xs">0 vlaggetjes</span>
+					</div>
+					<div id="stat-flags-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-1.5 mt-3 text-sm"></div>
+				</div>
+
+				<!-- Klantenrecords -->
+				<div class="card card-spaced">
+					<h3 class="sec-title">🏆 Klantenrecords</h3>
+					<p class="text-xs text-stone-500">Wie bestelt het vaakst, het meest en het grootst — over alle bestellingen samen. Bedragen zoals het totaalbedrag hierboven (incl. huur, excl. cadeaubonnen).</p>
+					<div class="grid grid-cols-1 lg:grid-cols-5 gap-4 mt-3">
+						<div class="lg:col-span-2">
+							<h4 class="text-[11px] font-bold uppercase tracking-wider text-stone-400 mb-2">Top 5 wederkerende klanten</h4>
+							<div id="stat-top-customers" class="space-y-1.5 text-sm"></div>
+						</div>
+						<div class="lg:col-span-3">
+							<h4 class="text-[11px] font-bold uppercase tracking-wider text-stone-400 mb-2">Records</h4>
+							<div id="stat-customer-records" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2.5"></div>
+						</div>
 					</div>
 				</div>
 
@@ -2023,15 +2055,15 @@
 
 			// --- Fluff (cosmetisch, per toestel aan/uit) ---
 			const FLUFF_KEY = 'cheese_rebel_fluff_v1';
-			let fluff = { confetti: true, countdown: true, counters: true, sound: false, egg: true, fact: true };
-			try { const f = JSON.parse(localStorage.getItem(FLUFF_KEY) || 'null'); if (f) { fluff = { ...fluff, ...f }; delete fluff.goat; delete fluff.progress; delete fluff.dark; } } catch (e) {}
+			let fluff = { confetti: true, countdown: true, counters: true, egg: true, fact: true };
+			try { const f = JSON.parse(localStorage.getItem(FLUFF_KEY) || 'null'); if (f) { fluff = { ...fluff, ...f }; delete fluff.goat; delete fluff.progress; delete fluff.dark; delete fluff.sound; } } catch (e) {}
 			function setFluff(key, value) {
 				fluff[key] = Boolean(value);
 				try { localStorage.setItem(FLUFF_KEY, JSON.stringify(fluff)); } catch (e) {}
 				applyFluff();
 			}
 			function applyFluff() {
-				['confetti','countdown','counters','sound','egg','fact'].forEach((k) => { const i = document.getElementById('fluff-' + k); if (i) i.checked = fluff[k]; });
+				['confetti','countdown','counters','egg','fact'].forEach((k) => { const i = document.getElementById('fluff-' + k); if (i) i.checked = fluff[k]; });
 				renderCountdown(); renderFluffExtras();
 			}
 			function renderCountdown() {
@@ -2101,17 +2133,6 @@
 					};
 					requestAnimationFrame(tick);
 				});
-			}
-			function playSaveSound() {
-				if (!fluff.sound) return;
-				try {
-					const ctx = new (window.AudioContext || window.webkitAudioContext)();
-					const o = ctx.createOscillator(), g = ctx.createGain();
-					o.frequency.value = 880; o.type = 'sine';
-					g.gain.setValueAtTime(0.12, ctx.currentTime);
-					g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
-					o.connect(g).connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.25);
-				} catch (e) {}
 			}
 			let logoTaps = 0, logoTapTimer = null;
 			function cheeseRain() {
@@ -3699,31 +3720,31 @@
 				draftItems.forEach((item, idx) => {
 					const row = document.createElement('div');
 					row.className =
-						'p-3 rounded-xl bg-stone-50 border border-stone-200 grid grid-cols-1 sm:grid-cols-12 gap-2 items-center';
+						'p-2.5 rounded-xl bg-stone-50 border border-stone-200 flex flex-wrap sm:flex-nowrap gap-2 items-end';
 					row.innerHTML = `
-          <div class="sm:col-span-5">
+          <div class="w-full sm:w-auto sm:flex-1 sm:min-w-[10rem]">
             <label class="block text-[10px] font-bold uppercase text-stone-400">Product</label>
             <input type="text" value="${escapeHtml(item.product)}" oninput="updateDraftItem(${idx}, 'product', this.value)" class="w-full rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs font-semibold bg-white" />
           </div>
-          <div class="sm:col-span-2">
+          <div class="w-[4.5rem] shrink-0">
             <label class="block text-[10px] font-bold uppercase text-stone-400">Aantal</label>
-            <input type="number" min="1" value="${escapeHtml(String(item.qty ?? ''))}" oninput="onDraftQtyChange(${idx}, this.value)" class="w-full rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs font-bold bg-white" />
+            <input type="number" min="1" value="${escapeHtml(String(item.qty ?? ''))}" oninput="onDraftQtyChange(${idx}, this.value)" class="w-full rounded-lg border border-stone-300 px-1.5 py-1.5 text-xs font-bold bg-white text-center" />
           </div>
-          <div class="sm:col-span-2">
+          <div class="w-[4.5rem] shrink-0">
             <label class="block text-[10px] font-bold uppercase text-stone-400">Personen</label>
-            <input type="number" min="0" placeholder="-" value="${escapeHtml(String(item.persons !== undefined && item.persons !== null ? item.persons : ''))}" oninput="updateDraftItem(${idx}, 'persons', this.value.trim() !== '' ? Math.max(0, Number(this.value) || 0) : '')" class="w-full rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs font-bold bg-white" />
+            <input type="number" min="0" placeholder="-" value="${escapeHtml(String(item.persons !== undefined && item.persons !== null ? item.persons : ''))}" oninput="updateDraftItem(${idx}, 'persons', this.value.trim() !== '' ? Math.max(0, Number(this.value) || 0) : '')" class="w-full rounded-lg border border-stone-300 px-1.5 py-1.5 text-xs font-bold bg-white text-center" />
           </div>
-          ${item.product && item.product.trim() === 'Cadeaubon' ? `<div class="sm:col-span-2">
+          ${item.product && item.product.trim() === 'Cadeaubon' ? `<div class="w-24 shrink-0">
             <label class="block text-[10px] font-bold uppercase text-stone-400">Bedrag cadeaubon (€)</label>
             <input type="number" min="0" step="0.01" placeholder="Bijv. 40" value="${escapeHtml(String(item.amount ?? ''))}" oninput="updateDraftItem(${idx}, 'amount', this.value.trim() !== '' ? Number(this.value) || '' : '')" class="w-full rounded-lg border border-amber-400 px-2.5 py-1.5 text-xs font-bold bg-amber-50" />
           </div>` : ''}
-          <div class="sm:col-span-2">
+          <div class="flex-1 min-w-[7rem] sm:flex-[0.9]">
             <label class="block text-[10px] font-bold uppercase text-stone-400">Opmerking</label>
             <input type="text" placeholder="Optioneel" value="${escapeHtml(item.note)}" oninput="updateDraftItem(${idx}, 'note', this.value)" class="w-full rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs bg-white" />
           </div>
-          <div class="sm:col-span-1 flex sm:flex-col justify-end items-end gap-1.5 pt-3 sm:pt-4">
-            <button type="button" onclick="toggleDraftFree(${idx})" title="Gratis voor deze bestelling (prijs €0)" class="px-2 py-1 rounded-lg font-bold text-[11px] border-2 ${item.free ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-stone-200 bg-stone-50 text-stone-500 hover:border-emerald-400'}">🎁 Gratis</button>
-            <button type="button" onclick="removeDraftItem(${idx})" class="w-7 h-7 rounded-lg bg-rose-100 text-rose-700 hover:bg-rose-200 font-bold text-xs">✕</button>
+          <div class="flex items-center gap-1.5 shrink-0 ml-auto sm:ml-0">
+            <button type="button" onclick="toggleDraftFree(${idx})" title="Gratis voor deze bestelling (prijs €0)" class="px-2 py-[5px] rounded-lg font-bold text-[11px] border-2 whitespace-nowrap ${item.free ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-stone-200 bg-stone-50 text-stone-500 hover:border-emerald-400'}">🎁 Gratis</button>
+            <button type="button" onclick="removeDraftItem(${idx})" class="w-7 h-[30px] rounded-lg bg-rose-100 text-rose-700 hover:bg-rose-200 font-bold text-xs">✕</button>
           </div>
         `;
 					container.appendChild(row);
@@ -3816,7 +3837,7 @@
 				showToast(
 					`Bestelling ${book}${page} (${customerName}) opgeslagen!`,
 				);
-				confettiBurst(orders.filter((o) => o.date === isoDate).length % 50 === 0); playSaveSound(); renderFluffExtras();
+				confettiBurst(orders.filter((o) => o.date === isoDate).length % 50 === 0); renderFluffExtras();
 				renderCountdown();
 
 				await persistOrderChange('upsert', orderObj);
@@ -4519,6 +4540,22 @@
 					return;
 				}
 
+				// Planken + vlaggetjes voor dezelfde dag/periode als deze lijst.
+				const prodPlateData = plateGetAggregatedData(
+					useRange ? { fromDate, untilDate } : { fromDate: isoDate, untilDate: isoDate },
+				);
+				const prodSummaryParts = prodPlateData.boards.map(
+					([boardName, count]) => `${boardName} ${count}x`,
+				);
+				const boardsKnown = prodPlateData.boards.reduce((n, [, c]) => n + c, 0);
+				if (prodPlateData.totalPlatters > boardsKnown) {
+					prodSummaryParts.push(`planktype nog onbekend: ${prodPlateData.totalPlatters - boardsKnown} schotels`);
+				}
+				if (prodPlateData.totalFlags > 0) {
+					prodSummaryParts.push(`Vlaggetjes: ${prodPlateData.totalFlags} stuks`);
+				}
+				const prodSummary = prodSummaryParts.join('  •  ');
+
 				const doc = createPdfDoc();
 				if (!doc) {
 					showToast('jsPDF kon niet worden geladen.');
@@ -4708,6 +4745,24 @@
 							{ align: 'right' },
 						);
 						curY += 8.4;
+						if (prodSummary) {
+							doc.setFont('helvetica', 'bold');
+							doc.setFontSize(7.6);
+							doc.setTextColor(28, 25, 23);
+							const summaryLines = doc.splitTextToSize(
+								`Planken & vlaggetjes: ${prodSummary}`,
+								tableWidth - 4.4,
+							);
+							const stripH = summaryLines.length * 3.6 + 2.2;
+							doc.setFillColor(254, 243, 199);
+							doc.setDrawColor(217, 119, 6);
+							doc.setLineWidth(0.22);
+							doc.rect(marginX, curY, tableWidth, stripH, 'FD');
+							summaryLines.forEach((line, idx) => {
+								doc.text(line, marginX + 2.2, curY + 4.0 + idx * 3.6);
+							});
+							curY += stripH + 1.6;
+						}
 					}
 					return drawColumnHeader(curY);
 				}
@@ -5820,6 +5875,87 @@
 				document.getElementById('stat-kpi-persons').textContent = `${totalPersonsAll} pers.`;
 				document.getElementById('stat-kpi-persons-sub').textContent = `Planken: ${catStats.kaasplanken.persons}p • Raclette: ${catStats.raclette.persons}p • Fondue: ${catStats.fondue.persons}p` + (catStats.overige.persons > 0 ? ` • Overig: ${catStats.overige.persons}p` : '');
 				document.getElementById('stat-kpi-items').textContent = `${totalItemsQty}`;
+				const flagData = plateGetAggregatedData({ fromDate: '', untilDate: '' });
+				document.getElementById('stat-kpi-flags').textContent = `${flagData.totalFlags}`;
+				document.getElementById('stat-kpi-flags-sub').textContent = `1 per kaas-/vleessoort op elke schotel • ${flagData.totalPlatters} schotels`;
+				document.getElementById('stat-flags-total-badge').textContent = `${flagData.totalFlags} vlaggetjes • ${flagData.flagsByType.length} soorten`;
+				document.getElementById('stat-flags-list').innerHTML = flagData.flagsByType.length
+					? flagData.flagsByType.map(([flagName, count]) => `
+						<div class="flex items-center justify-between gap-2 py-1 px-2.5 rounded-lg bg-stone-50 border border-stone-200">
+							<span class="font-medium text-stone-800">🚩 ${escapeHtml(flagName)}</span>
+							<span class="font-bold text-amber-800 shrink-0">${count}×</span>
+						</div>`).join('')
+					: '<p class="text-xs text-stone-400 italic">Nog geen schotels in de bestellingen.</p>';
+
+				// Klantenrecords: groeperen op telefoonnummer (zoals unieke klanten),
+				// naam van de laatste bestelling als weergavenaam.
+				const custAgg = new Map();
+				orders.forEach((ord) => {
+					const phone = normalizeCustomerPhone(ord.customerPhone);
+					const key = phone ? 'tel:' + phone : ((ord.customerName || '').trim() ? 'naam:' + ord.customerName.trim().toLowerCase() : '');
+					if (!key) return;
+					if (!custAgg.has(key)) custAgg.set(key, { name: '', orders: 0, amount: 0, persons: 0, platters: 0, racletteGrams: 0, kroketten: 0, biggestOrder: 0, biggestRef: null, refs: [] });
+					const c = custAgg.get(key);
+					if ((ord.customerName || '').trim()) c.name = ord.customerName.trim();
+					c.orders += 1;
+					const ordTotal = orderTotals(ord.items, ord.discountPct, ord.discountEur).total;
+					c.amount += ordTotal;
+					const ref = { date: ord.date || '', book: String(ord.book || '').trim(), page: ord.page ?? '' };
+					c.refs.push(ref);
+					if (ordTotal > c.biggestOrder) { c.biggestOrder = ordTotal; c.biggestRef = ref; }
+					(ord.items || []).forEach((it) => {
+						const prodName = (it.product || '').trim();
+						if (!prodName) return;
+						const qty = Math.max(0, Number(it.qty) || 0);
+						const persons = it.persons ? Number(it.persons) : 0;
+						c.persons += persons * qty;
+						const cat = classifyProductForPersons(prodName);
+						if (cat === 'kaasplanken') c.platters += qty;
+						if (cat === 'raclette' && !lowerName(prodName).includes('charcuterie')) {
+							const lowerProd = lowerName(prodName);
+							if (lowerProd.includes('halfbol')) c.racletteGrams += qty * estimateSettings.halfbolKg * 1000;
+							else if (lowerProd.includes('kwartbol')) c.racletteGrams += qty * estimateSettings.kwartbolKg * 1000;
+							else if (lowerProd.includes('250 gr')) c.racletteGrams += qty * 250;
+							else if (lowerProd.includes('200 gr')) c.racletteGrams += qty * 200;
+							else if (persons > 0) c.racletteGrams += persons * qty * 225;
+						}
+						if (lowerName(prodName) === 'kaaskroket') c.kroketten += qty;
+					});
+				});
+				const custList = [...custAgg.values()].map((c) => ({ ...c, name: c.name || 'Onbekende klant' }));
+				const byRecord = (field) => [...custList].sort((a, b) => b[field] - a[field] || b.amount - a.amount || a.name.localeCompare(b.name, 'nl'))[0];
+				const topCustomers = custList.filter((c) => c.orders >= 2)
+					.sort((a, b) => b.orders - a.orders || b.amount - a.amount || a.name.localeCompare(b.name, 'nl'))
+					.slice(0, 5);
+				const fmtRef = (r) => r ? [r.date ? formatDisplayDate(r.date) : '', (r.book || r.page !== '') ? `${r.book}${r.page}` : ''].filter(Boolean).join(' • ') : '';
+				const fmtRefs = (c) => [...c.refs].sort((a, b) => String(a.date).localeCompare(String(b.date))).map(fmtRef).filter(Boolean).join('  ·  ');
+				document.getElementById('stat-top-customers').innerHTML = topCustomers.length
+					? topCustomers.map((c, i) => `
+						<div class="py-1.5 px-2.5 rounded-lg ${i === 0 ? 'bg-amber-50 border border-amber-200' : 'bg-stone-50 border border-stone-200'}">
+							<div class="flex items-center justify-between gap-2">
+								<span class="font-medium text-stone-800">${['🥇','🥈','🥉','4.','5.'][i]} ${escapeHtml(c.name)}</span>
+								<span class="text-xs text-stone-500 shrink-0"><strong class="text-stone-800">${c.orders}×</strong> besteld • <strong class="text-stone-800">${formatEuro(c.amount)}</strong></span>
+							</div>
+							<p class="text-[11px] text-stone-400 mt-0.5">${escapeHtml(fmtRefs(c))}</p>
+						</div>`).join('')
+					: '<p class="text-xs text-stone-400 italic">Nog geen klanten met 2 of meer bestellingen.</p>';
+				const recordCards = [
+					['💶', 'Grootste besteller', byRecord('amount'), (c) => formatEuro(c.amount), (c) => `${c.orders} bestelling${c.orders === 1 ? '' : 'en'} • ${fmtRefs(c)}`],
+					['🧾', 'Grootste enkele bestelling', byRecord('biggestOrder'), (c) => formatEuro(c.biggestOrder), (c) => fmtRef(c.biggestRef)],
+					['👥', 'Meeste personen', byRecord('persons'), (c) => `${c.persons} pers.`, (c) => `${c.orders} bestelling${c.orders === 1 ? '' : 'en'} • ${fmtRefs(c)}`],
+					['🧀', 'Meeste schotels', byRecord('platters'), (c) => `${c.platters} schotels`, (c) => `${c.persons} pers. in totaal • ${fmtRefs(c)}`],
+					['🫕', 'Meeste raclettekaas', byRecord('racletteGrams'), (c) => `${(c.racletteGrams / 1000).toLocaleString('nl-BE', { maximumFractionDigits: 2 })} kg`, (c) => `porties + halve/kwartbollen • ${fmtRefs(c)}`],
+					['🥔', 'Meeste kaaskroketten', byRecord('kroketten'), (c) => `${c.kroketten} stuks`, (c) => `${c.orders} bestelling${c.orders === 1 ? '' : 'en'} • ${fmtRefs(c)}`],
+				];
+				document.getElementById('stat-customer-records').innerHTML = custList.length
+					? recordCards.map(([icon, label, c, value, sub]) => `
+						<div class="p-3 rounded-xl bg-stone-50 border border-stone-200">
+							<p class="text-[11px] font-bold uppercase tracking-wider text-stone-400">${icon} ${label}</p>
+							<p class="font-extrabold text-stone-900 mt-1">${escapeHtml(c.name)}</p>
+							<p class="text-lg font-extrabold text-amber-700">${value(c)}</p>
+							<p class="text-xs text-stone-500">${sub(c)}</p>
+						</div>`).join('')
+					: '<p class="text-xs text-stone-400 italic">Nog geen bestellingen.</p>';
 				document.getElementById('stat-kpi-paid').textContent = `${paidCount} van ${totalOrders}`;
 				document.getElementById('stat-kpi-paid-bar').style.width = `${paidPct}%`;
 				document.getElementById('stat-kpi-paid-sub').textContent = `${paidPct}% betaald • ${totalOrders - paidCount} nog open`;
@@ -6509,9 +6645,11 @@
 				return '';
 			}
 
-			function plateGetAggregatedData() {
-				const { fromDate, untilDate } = getPlateDateRange();
+			function plateGetAggregatedData(rangeOverride) {
+				const { fromDate, untilDate } = rangeOverride || getPlateDateRange();
 				let totalPlatters = 0;
+				let totalFlags = 0;
+				const flagMap = {};
 				let totalPersons = 0;
 				let totalNetGrams = 0;
 				const selectedItems = [];
@@ -6599,6 +6737,14 @@
 					const qty = quantities[plate.id] || 0;
 					if (qty <= 0) return;
 					totalPlatters += qty;
+					// Vlaggetjes: 1 per kaas-/vleessoort op de schotel (naam +
+					// diersoort). Garnituur, tapenade en toastjes krijgen er geen.
+					plate.cheeses.forEach((item) => {
+						if (/tapenade|toastjes/i.test(item.name || '')) return;
+						totalFlags += qty;
+						const flagName = String(item.name || '').trim();
+						flagMap[flagName] = (flagMap[flagName] || 0) + qty;
+					});
 					totalPersons += plate.persons * qty;
 					const plateWeight = plateGetPlateTotalWeight(plate);
 					totalNetGrams += plateWeight * qty;
@@ -6678,6 +6824,10 @@
 					fromDate,
 					untilDate,
 					totalPlatters,
+					totalFlags,
+					flagsByType: Object.entries(flagMap).sort(
+						(a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'nl'),
+					),
 					totalPersons,
 					totalNetGrams,
 					totalOrderGrams,
@@ -6843,8 +6993,14 @@
 				`,
 					)
 					.join('');
+				const flagHtml = data.totalFlags > 0 ? `
+					<div class="flex items-center justify-between text-xs py-1.5 px-3 rounded-lg bg-amber-50 border border-amber-200 text-stone-800">
+						<span>🚩 Vlaggetjes (1 per kaas-/vleessoort)</span>
+						<span class="font-bold">${data.totalFlags}×</span>
+					</div>
+				` : '';
 				document.getElementById('plate-summary-garnishes-list').innerHTML =
-					boardHtml + garnishHtml ||
+					boardHtml + flagHtml + garnishHtml ||
 					'<p class="text-xs text-stone-400 italic">Geen plank- of garnituurgegevens opgegeven.</p>';
 
 				const unmatchedSection = document.getElementById('plate-summary-unmatched-section');
@@ -7095,6 +7251,10 @@
 				if (data.boards.length > 0) {
 					y = drawSection(y, 'Planken');
 					y = drawCountRows(y, data.boards, 'plank');
+				}
+				if (data.totalFlags > 0) {
+					y = drawSection(y, 'Vlaggetjes');
+					y = drawCountRows(y, [['Vlaggetjes (1 per kaas-/vleessoort)', data.totalFlags]], 'stuks');
 				}
 				if (data.garnishes.length > 0) {
 					y = drawSection(y, 'Garnituur');
